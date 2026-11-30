@@ -24,6 +24,7 @@ import {
   loadManifest,
   MemoryStateStore,
   MemoryVault,
+  Redactor,
   type SetupPlan,
 } from "@lotseai/core";
 import { createSshAdapter } from "../src/index.js";
@@ -59,6 +60,45 @@ describe.skipIf(!host)("ssh adapter on a fresh server", () => {
   let conn: Connection;
   let work = "";
   const hostOf = (app: string) => `${app}.${(host as string).replace(/\./g, "-")}.sslip.io`;
+
+  /** Everything that is known about a failed engine call, scrubbed of credentials. */
+  function why(what: string, out: { events: DeployEvent[]; result: DeployOutcome }): string {
+    if (out.result.ok) return `${what} succeeded`;
+    const redactor = new Redactor().addConnection(conn ?? root).add(password);
+    const error = out.result.error as { code?: string; message?: string; hints?: string[] } | undefined;
+    const lines = out.events
+      .filter((e) => e.type !== "progress")
+      .map(formatEvent)
+      .slice(-30);
+    const text = [
+      `${what} failed: ${error?.code ?? "no error code"}: ${error?.message ?? "no error message"}`,
+      ...(error?.hints?.length ? ["Hints:", ...error.hints.map((h) => `  - ${h}`)] : []),
+      `Last ${lines.length} log lines:`,
+      ...lines,
+    ].join("\n");
+    return redactor.redact(text);
+  }
+
+  /** `docker ps -a` and the recent logs of the app and database containers on the test machine. */
+  function containerDiagnostics(app: string): string {
+    const docker = (...args: string[]): string => {
+      try {
+        return execFileSync("docker", ["exec", machine, "docker", ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+      } catch (err) {
+        const e = err as { stdout?: string; stderr?: string; message: string };
+        return `${e.stdout ?? ""}${e.stderr ?? ""}` || e.message;
+      }
+    };
+    const names = docker("ps", "-a", "--format", "{{.Names}}")
+      .split("\n")
+      .filter((n) => n.includes(app));
+    const parts = [`$ docker ps -a\n${docker("ps", "-a")}`];
+    for (const name of names) parts.push(`$ docker logs --tail 50 ${name}\n${docker("logs", "--tail", "50", name)}`);
+    return new Redactor()
+      .addConnection(conn ?? root)
+      .add(password)
+      .redact(parts.join("\n"));
+  }
 
   async function deploy(dir: string, extra: { secrets?: Record<string, string> } = {}): Promise<{ events: DeployEvent[]; result: DeployOutcome }> {
     const manifest = await loadManifest(dir);
@@ -153,19 +193,21 @@ describe.skipIf(!host)("ssh adapter on a fresh server", () => {
     expect(page.body).toContain("version 1");
 
     await writeReferenceStaticSite(dir, site, "2");
-    expect((await deploy(dir)).result.ok).toBe(true);
+    const second = await deploy(dir);
+    expect(second.result.ok, why("deploying the static site, version 2", second)).toBe(true);
     expect((await get("/", hostOf(site))).body).toContain("version 2");
 
     const back = await collectEvents(engine.rollback(await loadManifest(dir), { adapter: "ssh", connection: conn, workdir: dir }));
-    expect(back.result.ok).toBe(true);
+    expect(back.result.ok, why("rolling back the static site", back)).toBe(true);
     expect((await get("/", hostOf(site))).body).toContain("version 1");
   });
 
   it("deploys a server app as a container without a registry", async () => {
     const dir = join(work, "api");
     await writeReferenceServer(dir, api, { version: "1" });
-    const { result, events } = await deploy(dir);
-    expect(result.ok).toBe(true);
+    const out = await deploy(dir);
+    const { result, events } = out;
+    expect(result.ok, why("deploying the server app, version 1", out)).toBe(true);
     expect(events.some((e) => e.type === "log" && e.line.includes("Image transferred over SSH"))).toBe(true);
     const page = await get("/", hostOf(api));
     expect(page.body).toContain("version 1");
@@ -187,10 +229,10 @@ describe.skipIf(!host)("ssh adapter on a fresh server", () => {
         await new Promise((r) => setTimeout(r, 50));
       }
     })();
-    const { result } = await deploy(dir);
+    const out = await deploy(dir);
     polling = false;
     await poller;
-    expect(result.ok).toBe(true);
+    expect(out.result.ok, why("deploying the server app, version 2", out)).toBe(true);
     expect(failures).toEqual([]);
     expect((await get("/", hostOf(api))).body).toContain("version 2");
   });
@@ -199,7 +241,7 @@ describe.skipIf(!host)("ssh adapter on a fresh server", () => {
     const dir = join(work, "api");
     await writeReferenceServer(dir, api, { version: "3", healthy: false });
     const { result, events } = await deploy(dir);
-    expect(result.ok).toBe(false);
+    expect(result.ok, "deploying the unhealthy version 3 unexpectedly succeeded").toBe(false);
     expect(result.error?.code).toBe("HEALTHCHECK_FAILED");
     expect(events.some((e) => e.type === "log" && e.line.includes("reference app version 3 listening"))).toBe(true);
     expect((await get("/", hostOf(api))).body).toContain("version 2");
@@ -211,8 +253,8 @@ describe.skipIf(!host)("ssh adapter on a fresh server", () => {
 
   it("rolls back to the previous image kept on the server", async () => {
     const dir = join(work, "api");
-    const { result } = await collectEvents(engine.rollback(await loadManifest(dir), { adapter: "ssh", connection: conn, workdir: dir }));
-    expect(result.ok).toBe(true);
+    const back = await collectEvents(engine.rollback(await loadManifest(dir), { adapter: "ssh", connection: conn, workdir: dir }));
+    expect(back.result.ok, why("rolling back the server app", back)).toBe(true);
     expect((await get("/", hostOf(api))).body).toContain("version 1");
   });
 
@@ -227,8 +269,8 @@ describe.skipIf(!host)("ssh adapter on a fresh server", () => {
   it("runs Postgres next to the app, backs it up and restores it", async () => {
     const dir = join(work, "api");
     await writeReferenceServer(dir, api, { version: "4", resources: "resources:\n  - type: postgres\n    name: db\n" });
-    const { result } = await deploy(dir);
-    expect(result.ok).toBe(true);
+    const out = await deploy(dir);
+    expect(out.result.ok, out.result.ok ? "" : `${why("deploying with Postgres, version 4", out)}\n${containerDiagnostics(api)}`).toBe(true);
     expect(JSON.parse((await get("/env", hostOf(api))).body)).toMatchObject({ hasDatabase: true });
 
     const pg = `lotse-${api}-res-db`;
