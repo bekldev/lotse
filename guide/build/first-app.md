@@ -15,7 +15,7 @@ Choose **New app** at the top of the sidebar and write what the app should do un
 
 You do not need to name a technology. Under **Options** you can choose a different [language model](./models) for this app. Choose **Plan the app**.
 
-The start page, **Your apps**, lists every app with its status and when it last changed; **View all** in the sidebar or the Lotse logo opens it. The sidebar lists the apps too, so you can switch between apps from any page. As long as there are no apps, the start page has a **Start a new app** button that opens the same page as **New app**. Apps that failed or that are being planned or built are marked at the left edge, so you can spot them quickly.
+The start page, **Your apps**, shows every app as a row of a table: its name with the live address below it (or *Not published*), the stack, the publishing target, the status and when it last changed; **Open** or a click on the row opens the app. **View all** in the sidebar or the Lotse logo opens the page, and **New app** at its top right starts a new one. The sidebar lists the apps too, so you can switch between apps from any page. As long as there are no apps, the start page has a **Start a new app** button that opens the same page as **New app**. Apps that failed or that are being planned or built are marked at the left edge, so you can spot them quickly. On a phone, the table scrolls sideways.
 
 ## 2. Review the plan
 
