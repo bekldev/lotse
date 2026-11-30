@@ -4,7 +4,7 @@ GitHub Pages, GitLab Pages and Codeberg Pages serve static websites for free fro
 
 ## Connect
 
-On **Providers**, under **Hosting**, connect **GitHub Pages**, **GitLab Pages** or **Codeberg Pages** with an account of the platform (the same sign-in as for the Git platform).
+In **Settings**, under **Hosting and Git platforms → Hosting**, connect **GitHub Pages**, **GitLab Pages** or **Codeberg Pages** with an account of the platform (the same sign-in as for the Git platform).
 
 ## Publish
 

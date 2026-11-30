@@ -1,8 +1,8 @@
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import { type Account, type AdapterInfo, type Adapters, type ApiError, api, get, post, type SetupPlan, type TokenSetup, useJob, useLoad } from "../api";
-import { Dialog, ErrorNote, Spinner, StatusBadge } from "../components/common";
-import { JobActivity } from "../components/JobActivity";
 import { type MessageKey, useT } from "../i18n";
+import { Dialog, ErrorNote, Spinner, StatusBadge } from "./common";
+import { JobActivity } from "./JobActivity";
 
 interface VerifyResult {
   ok: boolean;
@@ -10,11 +10,11 @@ interface VerifyResult {
   warnings: string[];
 }
 
-const KIND: Record<Account["kind"], MessageKey> = {
-  hosting: "accounts.hosting",
-  git: "accounts.git",
-  resource: "accounts.resources",
-};
+const GROUPS: { id: keyof Adapters; kind: Account["kind"]; title: MessageKey }[] = [
+  { id: "hosting", kind: "hosting", title: "accounts.hosting" },
+  { id: "git", kind: "git", title: "accounts.git" },
+  { id: "resources", kind: "resource", title: "accounts.resources" },
+];
 
 const METHOD: Record<AdapterInfo["auth"][number], MessageKey> = {
   oauth: "accounts.method.oauth",
@@ -22,8 +22,12 @@ const METHOD: Record<AdapterInfo["auth"][number], MessageKey> = {
   ssh: "accounts.method.ssh",
 };
 
-/** Provider accounts: OAuth where available, otherwise the guided token setup; SSH for own servers. */
-export function Accounts({ desktop = false }: { desktop?: boolean }) {
+/**
+ * Hosting, Git platforms, databases and storage on the settings page: one row per provider with
+ * how it connects, whether it is connected and the accounts connected to it. OAuth where
+ * available, otherwise the guided token setup; SSH for own servers.
+ */
+export function Connections({ desktop = false }: { desktop?: boolean }) {
   const t = useT();
   const adapters = useLoad(() => get<Adapters>("/adapters"), []);
   const accounts = useLoad(() => get<{ accounts: Account[] }>("/accounts"), []);
@@ -38,114 +42,108 @@ export function Accounts({ desktop = false }: { desktop?: boolean }) {
   const [removing, setRemoving] = useState<Account>();
   const [error, setError] = useState<ApiError>();
   const query = new URLSearchParams(location.search);
-  const all = [...(adapters.data?.hosting ?? []), ...(adapters.data?.git ?? []), ...(adapters.data?.resources ?? [])];
-  const name = (id: string) => all.find((a) => a.id === id)?.name ?? id;
   const connected = accounts.data?.accounts;
-  const connectedCount = (id: string) => connected?.filter((a) => a.adapter === id).length ?? 0;
+  const known = new Set(GROUPS.flatMap((g) => adapters.data?.[g.id] ?? []).map((a) => a.id));
+  const accountsOf = (id: string) => connected?.filter((a) => a.adapter === id) ?? [];
+  const accountName = (a: Account) => a.label || a.account || a.adapter;
 
-  const groups: { id: string; title: string; items: AdapterInfo[] }[] = [
-    { id: "hosting", title: t("accounts.hosting"), items: adapters.data?.hosting ?? [] },
-    { id: "git", title: t("accounts.git"), items: adapters.data?.git ?? [] },
-    { id: "resources", title: t("accounts.resources"), items: adapters.data?.resources ?? [] },
-  ].filter((g) => g.items.length > 0);
+  const groups = adapters.data
+    ? GROUPS.map((g) => {
+        // Accounts of a provider this installation no longer offers still show, so they can be removed.
+        const gone = [...new Set((connected ?? []).filter((a) => a.kind === g.kind && !known.has(a.adapter)).map((a) => a.adapter))].map(
+          (id): AdapterInfo => ({ id, name: id, auth: [], tokenSetup: null }),
+        );
+        // Connected providers first; otherwise the order the server gives.
+        const items = [...(adapters.data?.[g.id] ?? []), ...gone].sort((a, b) => Number(accountsOf(b.id).length > 0) - Number(accountsOf(a.id).length > 0));
+        return { ...g, items };
+      }).filter((g) => g.items.length > 0)
+    : [];
 
   return (
-    <div className="page providers">
-      <h1>{t("accounts.heading")}</h1>
-      <p className="hint providers-intro">{t("accounts.intro")}</p>
-      {query.get("error") && (
-        <p className="note note-error" role="alert">
-          {query.get("error")}
-        </p>
-      )}
+    <div className="connections">
       {query.get("connected") && (
         <p className="note note-ok" role="status">
           {t("accounts.connected")}
         </p>
       )}
       <ErrorNote error={accounts.error ?? adapters.error ?? error} />
-
-      <section aria-labelledby="connected-heading">
-        <h2 id="connected-heading">{t("accounts.yours")}</h2>
-        {!connected && !accounts.error && <Spinner label={t("common.loading")} />}
-        {connected?.length === 0 && (
-          <div className="empty">
-            <h3>{t("accounts.empty.title")}</h3>
-            <p className="hint">{t("accounts.empty.text")}</p>
-          </div>
-        )}
-        {connected && connected.length > 0 && (
+      {!adapters.data && !adapters.error && <Spinner label={t("common.loading")} />}
+      {groups.length > 1 && (
+        <nav className="provider-jump" aria-label={t("settings.connections")}>
+          {groups.map((g) => (
+            <a key={g.id} href={`#providers-${g.id}`} className="provider-jump-link">
+              {t(g.title)} <span className="provider-count">{g.items.length}</span>
+            </a>
+          ))}
+        </nav>
+      )}
+      {groups.map((group) => (
+        <section key={group.id} id={`providers-${group.id}`} className="provider-group" aria-labelledby={`providers-${group.id}-heading`}>
+          <h3 id={`providers-${group.id}-heading`}>{t(group.title)}</h3>
           <ul className="row-list">
-            {connected.map((a) => (
-              <li key={a.id} className="list-row account-row">
-                <div className="list-row-main">
-                  <span className="list-row-title">
-                    <strong>{name(a.adapter)}</strong>
-                    {a.label && <span className="account-label">{a.label}</span>}
-                  </span>
-                  <span className="list-row-meta">
-                    <StatusBadge status={`scope-${a.scope}`} label={a.scope === "team" ? t("accounts.team") : t("accounts.personal")} />
-                    <span>{t(KIND[a.kind])}</span>
-                    {a.account && <span className="account-id">{a.account}</span>}
-                  </span>
-                </div>
-                <div className="actions account-actions">
-                  {adapters.data?.hosting.find((h) => h.id === a.adapter)?.serverSetup && (
-                    <button type="button" onClick={() => setSetupFor(a)}>
-                      {t("accounts.setup")}
-                    </button>
+            {group.items.map((a) => {
+              const mine = accountsOf(a.id);
+              const offers = [a.capabilities?.runtimes.join(", "), (a.capabilities?.resources ?? a.resources ?? []).join(", ")].filter(Boolean);
+              return (
+                <li key={a.id} className="list-row provider-row">
+                  <div className="list-row-main">
+                    <span className="list-row-title">
+                      <strong>{a.name}</strong>
+                    </span>
+                    <span className="list-row-meta">
+                      {a.auth.length > 0 && <span className="provider-method">{a.auth.map((m) => t(METHOD[m])).join(" / ")}</span>}
+                      {offers.length > 0 && <span>{offers.join(" · ")}</span>}
+                    </span>
+                  </div>
+                  <div className="actions provider-actions">
+                    {connected && (
+                      <StatusBadge
+                        status={mine.length > 0 ? "ready" : "unset"}
+                        label={mine.length > 0 ? t("accounts.connectedBadge", { count: mine.length }) : t("accounts.notConnected")}
+                      />
+                    )}
+                    {a.auth.length > 0 && (
+                      <button type="button" onClick={() => setConnecting(a)} aria-label={t("accounts.connect", { provider: a.name })}>
+                        {t("accounts.save")}
+                      </button>
+                    )}
+                  </div>
+                  {mine.length > 0 && (
+                    <ul className="provider-accounts" aria-label={t("accounts.yoursAt", { provider: a.name })}>
+                      {mine.map((acc) => (
+                        <li key={acc.id} className="provider-account">
+                          <div className="list-row-main">
+                            <span className="list-row-title">
+                              {acc.label && <span className="account-label">{acc.label}</span>}
+                              <StatusBadge status={`scope-${acc.scope}`} label={acc.scope === "team" ? t("accounts.team") : t("accounts.personal")} />
+                            </span>
+                            {acc.account && <span className="account-id">{acc.account}</span>}
+                          </div>
+                          <div className="actions account-actions">
+                            {adapters.data?.hosting.find((h) => h.id === acc.adapter)?.serverSetup && (
+                              <button type="button" onClick={() => setSetupFor(acc)} aria-label={t("accounts.setupNamed", { account: accountName(acc) })}>
+                                {t("accounts.setup")}
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              className="button-quiet"
+                              onClick={() => setRemoving(acc)}
+                              aria-label={t("accounts.removeNamed", { account: accountName(acc) })}
+                            >
+                              {t("accounts.remove")}
+                            </button>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
                   )}
-                  <button type="button" className="button-quiet" onClick={() => setRemoving(a)}>
-                    {t("accounts.remove")}
-                  </button>
-                </div>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
-        )}
-      </section>
-
-      <section aria-labelledby="add-heading">
-        <h2 id="add-heading">{t("accounts.add")}</h2>
-        {!adapters.data && !adapters.error && <Spinner label={t("common.loading")} />}
-        {groups.length > 1 && (
-          <nav className="provider-jump" aria-label={t("accounts.add")}>
-            {groups.map((g) => (
-              <a key={g.id} href={`#providers-${g.id}`} className="provider-jump-link">
-                {g.title} <span className="provider-count">{g.items.length}</span>
-              </a>
-            ))}
-          </nav>
-        )}
-        {groups.map((group) => (
-          <section key={group.id} id={`providers-${group.id}`} className="provider-group" aria-labelledby={`providers-${group.id}-heading`}>
-            <h3 id={`providers-${group.id}-heading`}>{group.title}</h3>
-            <ul className="row-list">
-              {group.items.map((a) => {
-                const count = connectedCount(a.id);
-                const offers = [a.capabilities?.runtimes.join(", "), (a.capabilities?.resources ?? a.resources ?? []).join(", ")].filter(Boolean);
-                return (
-                  <li key={a.id} className="list-row provider-row">
-                    <div className="list-row-main">
-                      <span className="list-row-title">
-                        <strong>{a.name}</strong>
-                        {count > 0 && <StatusBadge status="ready" label={t("accounts.connectedBadge", { count })} />}
-                      </span>
-                      <span className="list-row-meta">
-                        {offers.length > 0 && <span>{offers.join(" · ")}</span>}
-                        <span className="provider-method">{a.auth.map((m) => t(METHOD[m])).join(" / ")}</span>
-                      </span>
-                    </div>
-                    <button type="button" onClick={() => setConnecting(a)} aria-label={t("accounts.connect", { provider: a.name })}>
-                      {t("accounts.save")}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ))}
-      </section>
+        </section>
+      ))}
 
       {connecting && (
         <ConnectDialog

@@ -14,7 +14,7 @@ If you have a Hetzner Cloud account, Lotse can also create the server for you: c
 
 ## 1. Connect the server
 
-On **Providers**, choose **Connect** next to **Own server (SSH)**:
+In **Settings**, under **Hosting and Git platforms**, choose **Connect** next to **Own server (SSH)**:
 
 1. Enter the **Server address**, the **User** (usually `root`) and, if different from 22, the **Port**.
 2. Choose **Generate SSH key**. Lotse creates a key pair for this server; the private key never leaves Lotse.
@@ -26,7 +26,7 @@ On the first connection Lotse remembers the server's identity (host key). If it 
 
 ## 2. Set up the server
 
-Choose **Set up server** next to the connected account. Lotse inspects the server and lists every change it would make, each marked _to do_, _done_ or _skipped_:
+Choose **Set up server** next to the connected account (under the **Own server (SSH)** row). Lotse inspects the server and lists every change it would make, each marked _to do_, _done_ or _skipped_:
 
 1. **Create the deployment user `lotse`**, which Lotse uses from then on, with your key.
 2. **Install Docker Engine**, which runs your apps and databases.

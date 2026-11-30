@@ -184,9 +184,9 @@ describe("single-user builder in the browser", () => {
     const begin = await t.api<{ url: string }>("POST", "/accounts/oauth", { adapter: "fakedb" });
     const back = await fetch(provider.approve(begin.body.url), { redirect: "manual" });
     expect(back.status).toBe(302);
-    expect(back.headers.get("location")).toMatch(/^\/accounts\?connected=acc_/);
+    expect(back.headers.get("location")).toMatch(/^\/settings\?connected=acc_/);
     const failed = await fetch(`${t.url}/api/v1/oauth/callback?error=access_denied`, { redirect: "manual" });
-    expect(failed.headers.get("location")).toBe("/accounts?error=access_denied");
+    expect(failed.headers.get("location")).toBe("/settings?error=access_denied");
   });
 
   it("only answers under its own host name", async () => {

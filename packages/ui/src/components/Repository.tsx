@@ -121,7 +121,7 @@ export function Repository({ project, onChanged }: { project: Project; onChanged
       <ErrorNote error={error ?? accounts.error} />
       {accounts.data && git.length === 0 ? (
         <p>
-          {t("repo.noAccount")} <Link to="/accounts">{t("publish.connect")}</Link>
+          {t("repo.noAccount")} <Link to="/settings">{t("publish.connect")}</Link>
         </p>
       ) : (
         accounts.data && (

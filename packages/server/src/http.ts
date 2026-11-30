@@ -112,7 +112,7 @@ export function createApi(services: Services, projects: ProjectService, hosting:
     const done = (params: Record<string, string>, text: string) =>
       config.desktop
         ? c.html(RETURN_PAGE(params.error ? "The sign-in did not work" : "You are signed in", text), params.error ? 400 : 200)
-        : c.redirect(`/accounts?${new URLSearchParams(params)}`);
+        : c.redirect(`/settings?${new URLSearchParams(params)}`);
     const code = c.req.query("code");
     const state = c.req.query("state");
     if (!code || !state) {

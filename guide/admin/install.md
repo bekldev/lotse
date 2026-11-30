@@ -75,7 +75,7 @@ Preview addresses contain a token derived from a secret of the installation, so 
 Open `https://lotse.example.com` and sign in. **The first person to sign in becomes the Owner**, so do this yourself right away. Then:
 
 1. **Settings → Language models**: set up a model, if not done in `.env`.
-2. **Providers**: connect the hosting accounts the team should use, as _Whole team_.
+2. **Settings → Hosting and Git platforms**: connect the hosting accounts the team should use, as _Whole team_.
 3. Optionally, **Settings → GitHub App** and OAuth apps, so people can sign in to providers with one click: see [OAuth apps and the GitHub App](./provider-sign-in).
 4. Invite your colleagues: they sign in with the identity provider and start as Members. See [People and sign-in](./people).
 

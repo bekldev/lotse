@@ -8,7 +8,7 @@ A project's code can live in a repository on **GitHub**, **GitLab** (gitlab.com 
 
 ## Connect the platform
 
-On **Providers**, under **Git platforms**, choose **Connect** next to GitHub, GitLab or Forgejo.
+In **Settings**, under **Hosting and Git platforms → Git platforms**, choose **Connect** next to GitHub, GitLab or Forgejo.
 
 - **GitHub:** if your installation has a [GitHub App](../admin/provider-sign-in#github), choose **Continue at GitHub**; you decide on GitHub which repositories Lotse may use. Otherwise create a fine-grained personal access token with the repository permissions Lotse lists.
 - **GitLab:** a personal access token with the scope `api`. For your own GitLab, enter its address.

@@ -121,7 +121,7 @@ describe.skipIf(!playwright || !docker)("builder UI", () => {
     await ui.getByRole("tab", { name: "Versions" }).click();
     await ui.getByText("Scaffold Static site project").waitFor();
     expect(await ui.locator(".versions li").count()).toBe(3);
-    // Without a Git account, the repository section points to the providers page.
+    // Without a Git account, the repository section points to the settings page.
     await ui.getByRole("heading", { name: "Repository" }).waitFor();
     await ui.getByText("Connect a Git platform first.").waitFor();
     await ui.getByRole("tab", { name: "Files" }).click();
@@ -133,7 +133,8 @@ describe.skipIf(!playwright || !docker)("builder UI", () => {
   });
 
   it("connects a provider through the guided token setup", async () => {
-    await ui.getByRole("link", { name: "Providers" }).click();
+    await ui.getByRole("link", { name: "Settings" }).click();
+    await ui.getByRole("heading", { name: "Hosting and Git platforms" }).waitFor();
     await ui.getByRole("button", { name: "Connect Fake Cloud" }).click();
     await ui.getByText("Required permissions:").waitFor();
     await shot("05-connect");
@@ -141,7 +142,9 @@ describe.skipIf(!playwright || !docker)("builder UI", () => {
     await ui.getByRole("dialog").getByRole("button", { name: "Connect", exact: true }).click();
     await ui.getByRole("dialog").getByText("Connected.").waitFor();
     await ui.getByRole("button", { name: "Done" }).click();
-    await ui.getByText("Fake Cloud", { exact: true }).first().waitFor();
+    // The provider's row shows the new account with a button to remove it.
+    await ui.getByRole("list", { name: "Your accounts at Fake Cloud" }).waitFor();
+    await ui.getByText("1 connected").first().waitFor();
     // The token is never rendered again.
     expect(await ui.content()).not.toContain("fake-token-123456");
   });
@@ -264,6 +267,15 @@ describe.skipIf(!playwright || !docker)("builder UI", () => {
     await row.getByRole("link", { name: /^Open\s+Todo List$/ }).click();
     await ui.getByRole("heading", { name: "Todo List", level: 1 }).waitFor();
 
+    // Connections and settings fit the phone, too.
+    await menu.click();
+    await ui.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Settings" }).click();
+    await ui.getByRole("heading", { name: "Hosting and Git platforms" }).waitFor();
+    await ui.getByRole("heading", { name: "Language models" }).waitFor();
+    await ui.locator("#sidebar").waitFor({ state: "hidden" });
+    expect(await ui.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await shot("12-phone-settings");
+
     await ui.setViewportSize({ width: 1360, height: 860 });
     await ui.getByRole("link", { name: "Settings" }).click();
     await ui.getByRole("heading", { name: "Language and appearance" }).waitFor();
@@ -282,7 +294,7 @@ describe.skipIf(!playwright || !docker)("builder UI", () => {
     expect(await ui.locator("h1").count()).toBe(1);
 
     await ui.getByLabel("Language").selectOption("de");
-    await ui.getByRole("link", { name: "Anbieter" }).waitFor();
+    await ui.getByRole("heading", { name: "Verbindungen und Einstellungen", level: 1 }).waitFor();
     expect(await ui.evaluate(() => document.documentElement.lang)).toBe("de");
     await ui.getByRole("link", { name: "Einstellungen" }).click();
     await ui.getByText("Keine. Es wird nichts an das Projekt oder andere gesendet.").waitFor();

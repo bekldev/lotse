@@ -1,5 +1,6 @@
 import { type FormEvent, type ReactNode, useState } from "react";
 import { type ApiError, api, get, post, type User, useLoad } from "../api";
+import { Connections } from "../components/Connections";
 import { ErrorNote } from "../components/common";
 import { ModelSettings } from "../components/ModelSettings";
 import { LOCALES, type Locale, type MessageKey, useI18n } from "../i18n";
@@ -22,15 +23,18 @@ interface GithubApp {
   installUrl?: string;
 }
 
-/** A section of the settings page: a card with a heading, an optional hint and an anchor for the section list. */
-function SettingsSection({ id, title, hint, children }: { id: string; title: string; hint?: string; children: ReactNode }) {
+/**
+ * A section of the settings page: a heading, an optional hint and the content in a card, with an
+ * anchor for the section list. Without `card`, the content brings its own frame (lists of rows).
+ */
+function SettingsSection({ id, title, hint, card = true, children }: { id: string; title: string; hint?: string; card?: boolean; children: ReactNode }) {
   return (
-    <section id={id} className="card settings-section">
+    <section id={id} className="settings-section">
       <header className="section-head">
         <h2 id={`${id}-title`}>{title}</h2>
         {hint && <p className="hint">{hint}</p>}
       </header>
-      {children}
+      {card ? <div className="card settings-card">{children}</div> : children}
     </section>
   );
 }
@@ -119,11 +123,6 @@ function GithubAppSection() {
       {query.get("github") === "registered" && (
         <p className="note note-ok" role="status">
           {t("settings.githubRegistered")}
-        </p>
-      )}
-      {query.get("error") && (
-        <p className="note note-error" role="alert">
-          {query.get("error")}
         </p>
       )}
       <ErrorNote error={error ?? app.error} />
@@ -288,11 +287,14 @@ export function Settings({ me, config }: { me: User; config: Config }) {
   const audit = useLoad(() => (isAdmin ? get<{ entries: AuditEntry[] }>("/audit?limit=500") : Promise.resolve(undefined)), [isAdmin]);
   const [error, setError] = useState<ApiError>();
   const names = new Map((users.data?.users ?? [me]).map((u) => [u.id, u.name]));
+  // Providers' sign-in and GitHub's app registration come back here with an error in the address.
+  const returned = new URLSearchParams(location.search).get("error");
 
   const sections: { id: string; title: string }[] = [
+    { id: "connections", title: t("settings.connections") },
+    ...(isAdmin ? [{ id: "models", title: t("models.title") }] : []),
     { id: "appearance", title: t("settings.appearance") },
     { id: "installation", title: t("settings.instance") },
-    ...(isAdmin ? [{ id: "models", title: t("models.title") }] : []),
     ...(isAdmin && !config.desktop ? [{ id: "github-app", title: t("settings.githubApp") }] : []),
     ...(users.data ? [{ id: "people", title: t("settings.users") }] : []),
     ...(audit.data ? [{ id: "audit", title: t("settings.audit") }] : []),
@@ -300,116 +302,124 @@ export function Settings({ me, config }: { me: User; config: Config }) {
 
   return (
     <div className="page settings">
-      <h1>{t("settings.heading")}</h1>
+      <header className="settings-head">
+        <h1>{t("settings.heading")}</h1>
+        <p className="hint">{t("settings.intro")}</p>
+      </header>
+      {returned && (
+        <p className="note note-error" role="alert">
+          {returned}
+        </p>
+      )}
       <ErrorNote error={error ?? users.error ?? audit.error} />
 
-      <div className="settings-layout">
-        {sections.length > 1 && (
-          <nav className="settings-nav" aria-label={t("settings.sections")}>
-            <ul>
-              {sections.map((s) => (
-                <li key={s.id}>
-                  <a className="settings-link" href={`#${s.id}`}>
-                    {s.title}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
+      <nav className="settings-nav" aria-label={t("settings.sections")}>
+        <ul>
+          {sections.map((s) => (
+            <li key={s.id}>
+              <a className="settings-link" href={`#${s.id}`}>
+                {s.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div className="settings-sections">
+        <SettingsSection id="connections" title={t("settings.connections")} hint={t("accounts.intro")} card={false}>
+          <Connections desktop={config.desktop} />
+        </SettingsSection>
+
+        {isAdmin && (
+          <SettingsSection id="models" title={t("models.title")} hint={t("models.hint")}>
+            <ModelSettings />
+          </SettingsSection>
         )}
 
-        <div className="settings-sections">
-          <AppearanceSection />
+        <AppearanceSection />
 
-          <SettingsSection id="installation" title={t("settings.instance")}>
-            <dl className="facts">
-              <dt>{t("settings.version")}</dt>
-              <dd>{config.version}</dd>
-              <dt>{t("settings.signin")}</dt>
-              <dd>{config.auth === "oidc" ? "OpenID Connect" : t("settings.singleUser")}</dd>
-              <dt>{t("settings.models")}</dt>
-              <dd>
-                <code>{config.models.implement ?? "anthropic:claude-opus-5-5"}</code>
-                {config.models.plan && config.models.plan !== config.models.implement && (
-                  <>
-                    {" "}
-                    ({t("settings.planning")}: <code>{config.models.plan}</code>)
-                  </>
-                )}
-              </dd>
-              <dt>{t("settings.sandbox")}</dt>
-              <dd>{t("settings.sandboxValue", { cpus: config.sandbox.cpus, memory: config.sandbox.memoryMb, isolation: config.sandbox.isolation })}</dd>
-              <dt>{t("settings.telemetry")}</dt>
-              <dd>{t("settings.telemetryOff")}</dd>
-            </dl>
-          </SettingsSection>
+        <SettingsSection id="installation" title={t("settings.instance")}>
+          <dl className="facts">
+            <dt>{t("settings.version")}</dt>
+            <dd>{config.version}</dd>
+            <dt>{t("settings.signin")}</dt>
+            <dd>{config.auth === "oidc" ? "OpenID Connect" : t("settings.singleUser")}</dd>
+            <dt>{t("settings.models")}</dt>
+            <dd>
+              <code>{config.models.implement ?? "anthropic:claude-opus-5-5"}</code>
+              {config.models.plan && config.models.plan !== config.models.implement && (
+                <>
+                  {" "}
+                  ({t("settings.planning")}: <code>{config.models.plan}</code>)
+                </>
+              )}
+            </dd>
+            <dt>{t("settings.sandbox")}</dt>
+            <dd>{t("settings.sandboxValue", { cpus: config.sandbox.cpus, memory: config.sandbox.memoryMb, isolation: config.sandbox.isolation })}</dd>
+            <dt>{t("settings.telemetry")}</dt>
+            <dd>{t("settings.telemetryOff")}</dd>
+          </dl>
+        </SettingsSection>
 
-          {isAdmin && (
-            <SettingsSection id="models" title={t("models.title")} hint={t("models.hint")}>
-              <ModelSettings />
-            </SettingsSection>
-          )}
+        {isAdmin && !config.desktop && <GithubAppSection />}
 
-          {isAdmin && !config.desktop && <GithubAppSection />}
-
-          {users.data && (
-            <SettingsSection id="people" title={t("settings.users")} hint={t("settings.usersHint")}>
-              <div className="table-wrap people">
-                <table>
-                  <caption className="sr-only">{t("settings.users")}</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">{t("settings.person")}</th>
-                      <th scope="col">{t("settings.role")}</th>
+        {users.data && (
+          <SettingsSection id="people" title={t("settings.users")} hint={t("settings.usersHint")}>
+            <div className="table-wrap people">
+              <table>
+                <caption className="sr-only">{t("settings.users")}</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">{t("settings.person")}</th>
+                    <th scope="col">{t("settings.role")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {users.data.users.map((u) => (
+                    <tr key={u.id}>
+                      <th scope="row">
+                        <span className="person-name">
+                          {u.name}
+                          {u.id === me.id && <span className="badge">{t("settings.you")}</span>}
+                        </span>
+                        <span className="person-email">{u.email}</span>
+                      </th>
+                      <td>
+                        <label className="sr-only" htmlFor={`role-${u.id}`}>
+                          {t("settings.roleOf", { name: u.name })}
+                        </label>
+                        <select
+                          id={`role-${u.id}`}
+                          value={u.role}
+                          disabled={u.id === me.id && me.role !== "owner"}
+                          onChange={(e) =>
+                            void api("PATCH", `/users/${u.id}`, { role: e.target.value }).then(
+                              () => {
+                                setError(undefined);
+                                users.reload();
+                              },
+                              (err) => setError(err as ApiError),
+                            )
+                          }
+                        >
+                          <option value="owner">{t("role.owner")}</option>
+                          <option value="admin">{t("role.admin")}</option>
+                          <option value="member">{t("role.member")}</option>
+                        </select>
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {users.data.users.map((u) => (
-                      <tr key={u.id}>
-                        <th scope="row">
-                          <span className="person-name">
-                            {u.name}
-                            {u.id === me.id && <span className="badge">{t("settings.you")}</span>}
-                          </span>
-                          <span className="person-email">{u.email}</span>
-                        </th>
-                        <td>
-                          <label className="sr-only" htmlFor={`role-${u.id}`}>
-                            {t("settings.roleOf", { name: u.name })}
-                          </label>
-                          <select
-                            id={`role-${u.id}`}
-                            value={u.role}
-                            disabled={u.id === me.id && me.role !== "owner"}
-                            onChange={(e) =>
-                              void api("PATCH", `/users/${u.id}`, { role: e.target.value }).then(
-                                () => {
-                                  setError(undefined);
-                                  users.reload();
-                                },
-                                (err) => setError(err as ApiError),
-                              )
-                            }
-                          >
-                            <option value="owner">{t("role.owner")}</option>
-                            <option value="admin">{t("role.admin")}</option>
-                            <option value="member">{t("role.member")}</option>
-                          </select>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </SettingsSection>
-          )}
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </SettingsSection>
+        )}
 
-          {audit.data && (
-            <SettingsSection id="audit" title={t("settings.audit")} hint={t("settings.auditHint")}>
-              <AuditLog entries={audit.data.entries} names={names} />
-            </SettingsSection>
-          )}
-        </div>
+        {audit.data && (
+          <SettingsSection id="audit" title={t("settings.audit")} hint={t("settings.auditHint")}>
+            <AuditLog entries={audit.data.entries} names={names} />
+          </SettingsSection>
+        )}
       </div>
     </div>
   );

@@ -4,7 +4,7 @@ Publishing puts an app online at one of your [connected providers](../providers/
 
 ## Publish
 
-1. Under **Publishing target**, choose one of your connected accounts. Each is a card with the provider and the account's name; the one the app runs on now is marked **Current**. **Connect more under Providers** leads to the [Providers](../providers/connecting) page. If no account is connected yet, the dialog offers **Connect a provider** instead.
+1. Under **Publishing target**, choose one of your connected accounts. Each is a card with the provider and the account's name; the one the app runs on now is marked **Current**. **Connect more in Settings** leads to [Settings → Hosting and Git platforms](../providers/connecting). If no account is connected yet, the dialog offers **Connect a provider** instead.
 2. Under **Planned changes**, Lotse shows what publishing to the chosen target will do. This is a dry run that changes nothing:
    - whether it is the **First deployment** to this provider or an **Update**,
    - the numbered steps it will take, e.g. _Create project_, _Create database "db"_, _Deploy_,

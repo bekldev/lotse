@@ -274,8 +274,8 @@ export function githubAppManifest(instanceUrl: string, name = "Lotse"): Record<s
     hook_attributes: { url: `${base}/api/v1/git/github/webhook`, active: true },
     redirect_url: `${base}/api/v1/git/github/app/callback`,
     callback_urls: [`${base}/api/v1/oauth/callback`],
-    // After installing the app, users sign in to GitHub from the accounts page.
-    setup_url: `${base}/accounts`,
+    // After installing the app, users sign in to GitHub from the settings page.
+    setup_url: `${base}/settings`,
     public: false,
     request_oauth_on_install: false,
     // Contents and metadata always; workflows and secrets for push-to-deploy, pull requests for preview comments,

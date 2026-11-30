@@ -129,7 +129,7 @@ export function Publish({ project, onChanged, onPublish, reloadKey }: { project:
         <div className="empty">
           <h3>{t("publish.title")}</h3>
           <p className="hint">{t("publish.noAccounts")}</p>
-          <Link to="/accounts" className="button button-primary">
+          <Link to="/settings" className="button button-primary">
             {t("publish.connect")}
           </Link>
         </div>
