@@ -2,7 +2,8 @@ import { type FormEvent, type ReactNode, useState } from "react";
 import { type ApiError, api, get, post, type User, useLoad } from "../api";
 import { ErrorNote } from "../components/common";
 import { ModelSettings } from "../components/ModelSettings";
-import { type MessageKey, useI18n } from "../i18n";
+import { LOCALES, type Locale, type MessageKey, useI18n } from "../i18n";
+import { APPEARANCES, type Appearance, useAppearance } from "../theme";
 
 interface Config {
   version: string;
@@ -31,6 +32,45 @@ function SettingsSection({ id, title, hint, children }: { id: string; title: str
       </header>
       {children}
     </section>
+  );
+}
+
+const APPEARANCE_LABELS: Record<Appearance, MessageKey> = {
+  light: "appearance.light",
+  dark: "appearance.dark",
+  system: "appearance.system",
+};
+
+/** Language and light or dark mode: personal choices, kept in this browser. */
+function AppearanceSection() {
+  const { t, locale, setLocale } = useI18n();
+  const [appearance, setAppearance] = useAppearance();
+  return (
+    <SettingsSection id="appearance" title={t("settings.appearance")} hint={t("settings.appearanceHint")}>
+      <div className="appearance-fields">
+        <label>
+          {t("nav.language")}
+          <select value={locale} onChange={(e) => setLocale(e.target.value as Locale)}>
+            {LOCALES.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <fieldset className="segmented">
+          <legend>{t("appearance.label")}</legend>
+          <div className="segmented-options">
+            {APPEARANCES.map((a) => (
+              <label key={a}>
+                <input type="radio" name="appearance" value={a} checked={appearance === a} onChange={() => setAppearance(a)} />
+                <span>{t(APPEARANCE_LABELS[a])}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      </div>
+    </SettingsSection>
   );
 }
 
@@ -250,6 +290,7 @@ export function Settings({ me, config }: { me: User; config: Config }) {
   const names = new Map((users.data?.users ?? [me]).map((u) => [u.id, u.name]));
 
   const sections: { id: string; title: string }[] = [
+    { id: "appearance", title: t("settings.appearance") },
     { id: "installation", title: t("settings.instance") },
     ...(isAdmin ? [{ id: "models", title: t("models.title") }] : []),
     ...(isAdmin && !config.desktop ? [{ id: "github-app", title: t("settings.githubApp") }] : []),
@@ -278,6 +319,8 @@ export function Settings({ me, config }: { me: User; config: Config }) {
         )}
 
         <div className="settings-sections">
+          <AppearanceSection />
+
           <SettingsSection id="installation" title={t("settings.instance")}>
             <dl className="facts">
               <dt>{t("settings.version")}</dt>

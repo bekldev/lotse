@@ -1,5 +1,7 @@
-import { type ApiError, get, post, type User, useLoad } from "./api";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ApiError, get, type User, useLoad } from "./api";
 import { ErrorNote, Spinner } from "./components/common";
+import { MenuIcon, Sidebar } from "./components/Sidebar";
 import { LOCALES, type Locale, useI18n } from "./i18n";
 import logo from "./logo.svg";
 import { Accounts } from "./pages/Accounts";
@@ -54,52 +56,81 @@ export function App() {
   const project = path.match(/^\/projects\/([a-z0-9]+)$/)?.[1];
 
   return (
-    <>
+    <Shell path={path} version={config.data.version} user={config.data.auth === "oidc" ? user : undefined}>
+      {project ? (
+        <ProjectPage key={project} id={project} />
+      ) : path === "/accounts" ? (
+        <Accounts desktop={config.data.desktop} />
+      ) : path === "/settings" ? (
+        <Settings me={user} config={config.data} />
+      ) : (
+        <Projects />
+      )}
+    </Shell>
+  );
+}
+
+/** The sidebar next to the page. On phones a bar with a menu button replaces the sidebar until it is opened. */
+function Shell({ path, version, user, children }: { path: string; version: string; user?: User; children: ReactNode }) {
+  const { t } = useI18n();
+  // The menu is open for the page it was opened on, so it closes by itself when a link is followed.
+  const [openOn, setOpenOn] = useState<string>();
+  const open = openOn === path;
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const sidebar = useRef<HTMLDivElement>(null);
+
+  // Opening moves the focus into the menu; closing it brings the focus back to the menu button.
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (open) sidebar.current?.querySelector<HTMLElement>("a[href], button, input")?.focus();
+    else if (wasOpen.current && (document.activeElement === document.body || sidebar.current?.contains(document.activeElement))) menuButton.current?.focus();
+    wasOpen.current = open;
+  }, [open]);
+  // Growing the window past phone width leaves no menu to close.
+  useEffect(() => {
+    const phone = matchMedia(`(max-width: ${PHONE_WIDTH})`);
+    const update = () => {
+      if (!phone.matches) setOpenOn(undefined);
+    };
+    phone.addEventListener("change", update);
+    return () => phone.removeEventListener("change", update);
+  }, []);
+
+  const close = () => setOpenOn(undefined);
+
+  return (
+    <div className="shell">
       <a href="#main" className="skip-link">
         {t("nav.skip")}
       </a>
-      <header className="top">
+      <header className="mobile-bar" inert={open}>
+        <button
+          ref={menuButton}
+          type="button"
+          className="button-quiet mobile-menu"
+          aria-expanded={open}
+          aria-controls="sidebar"
+          onClick={() => setOpenOn(path)}
+        >
+          <MenuIcon />
+          {t("nav.menu")}
+        </button>
         <Link to="/" className="brand">
-          <img src={logo} alt="" width={24} height={24} />
+          <img src={logo} alt="" width={20} height={20} />
           Lotse
         </Link>
-        <nav aria-label={t("nav.main")}>
-          <Link to="/" current={path === "/" || Boolean(project)}>
-            {t("nav.projects")}
-          </Link>
-          <Link to="/accounts" current={path === "/accounts"}>
-            {t("nav.accounts")}
-          </Link>
-          <Link to="/settings" current={path === "/settings"}>
-            {t("nav.settings")}
-          </Link>
-        </nav>
-        <div className="top-end">
-          <LocaleSelect />
-          {config.data.auth === "oidc" && (
-            <>
-              <span className="who">{user.name}</span>
-              <button type="button" className="button-quiet" onClick={() => void post("/auth/logout").then(() => location.assign("/"))}>
-                {t("nav.signout")}
-              </button>
-            </>
-          )}
-        </div>
       </header>
-      <main id="main" tabIndex={-1}>
-        {project ? (
-          <ProjectPage key={project} id={project} />
-        ) : path === "/accounts" ? (
-          <Accounts desktop={config.data.desktop} />
-        ) : path === "/settings" ? (
-          <Settings me={user} config={config.data} />
-        ) : (
-          <Projects />
-        )}
+      <Sidebar ref={sidebar} path={path} version={version} user={user} open={open} onClose={close} />
+      {open && <button type="button" className="sidebar-backdrop" tabIndex={-1} aria-label={t("nav.closeMenu")} onClick={close} />}
+      <main id="main" tabIndex={-1} inert={open}>
+        {children}
       </main>
-    </>
+    </div>
   );
 }
+
+/** Below this width the sidebar becomes a menu; keep in step with styles.css. */
+const PHONE_WIDTH = "48rem";
 
 function LocaleSelect() {
   const { t, locale, setLocale } = useI18n();

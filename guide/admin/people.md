@@ -1,6 +1,6 @@
 # People and sign-in
 
-In the web app, people sign in with your organization's identity provider (OpenID Connect). There are no separate Lotse passwords. The sign-in page has a single **Sign in** button and a language menu; after signing in, people return to the page they wanted to open.
+In the web app, people sign in with your organization's identity provider (OpenID Connect). There are no separate Lotse passwords. The sign-in page has a single **Sign in** button and a language menu; after signing in, people return to the page they wanted to open. To sign out, people choose **Sign out** at the bottom of the sidebar, below their name.
 
 ## Roles
 

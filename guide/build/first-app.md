@@ -6,7 +6,7 @@ This page walks through building an app from a description to a running preview.
 
 ## 1. Describe the app
 
-On **Apps**, write what the app should do under **Describe your app**. Describe it as you would to a person who builds it for you:
+Choose **New app** at the top of the sidebar and write what the app should do under **Describe your app**. Describe it as you would to a person who builds it for you:
 
 - **What it is for and who uses it:** _A booking page for a small yoga studio._
 - **What people see and do:** _A weekly schedule; visitors pick a class and sign up with their name and e-mail._
@@ -15,7 +15,7 @@ On **Apps**, write what the app should do under **Describe your app**. Describe 
 
 You do not need to name a technology. Under **Options** you can choose a different [language model](./models) for this app. Choose **Plan the app**.
 
-Below the description, **Your apps** lists every app with its status and when it last changed. Apps that failed or that are being planned or built are marked at the left edge, so you can spot them quickly.
+Below the description, **Your apps** lists every app with its status and when it last changed; the sidebar lists them too, so you can switch between apps from any page. Apps that failed or that are being planned or built are marked at the left edge, so you can spot them quickly.
 
 ## 2. Review the plan
 

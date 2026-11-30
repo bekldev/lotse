@@ -137,8 +137,8 @@ describe.skipIf(!playwright || !docker)("builder UI", () => {
   });
 
   it("publishes with one click after the first deployment was approved", async () => {
-    await ui.getByRole("link", { name: "Apps" }).click();
-    await ui.getByRole("link", { name: "Todo List" }).click();
+    await ui.getByRole("link", { name: "View all" }).click();
+    await ui.getByRole("main").getByRole("link", { name: "Todo List" }).click();
     await ui.getByRole("tab", { name: "Publish" }).click();
     await ui.getByRole("button", { name: "Check what will happen" }).click();
     await ui.getByText("First deployment to Fake Cloud").waitFor();
@@ -171,6 +171,50 @@ describe.skipIf(!playwright || !docker)("builder UI", () => {
     await shot("08-models");
   });
 
+  it("finds apps in the sidebar and keeps the appearance after a reload", async () => {
+    const sidebar = ui.getByRole("navigation", { name: "Main" });
+    const search = sidebar.getByLabel("Search apps");
+    await search.fill("todo");
+    await sidebar.getByRole("link", { name: "Todo List" }).waitFor();
+    await search.fill("no such app");
+    await sidebar.getByText("No app matches.").waitFor();
+    await search.fill("");
+
+    // Settings is still open from the previous test.
+    await ui.getByRole("radio", { name: "Dark" }).check();
+    expect(await ui.evaluate(() => document.documentElement.dataset.theme)).toBe("dark");
+    await ui.reload();
+    await ui.getByRole("heading", { name: "Language and appearance" }).waitFor();
+    expect(await ui.getByRole("radio", { name: "Dark" }).isChecked()).toBe(true);
+    expect(await ui.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(14, 14, 15)");
+    await shot("09-dark");
+    await ui.getByRole("radio", { name: "System" }).check();
+    expect(await ui.evaluate(() => document.documentElement.dataset.theme)).toBeUndefined();
+  });
+
+  it("opens the sidebar as a menu at phone width", async () => {
+    await ui.setViewportSize({ width: 390, height: 844 });
+    const menu = ui.getByRole("button", { name: "Menu", exact: true });
+    await menu.click();
+    await shot("10-phone-menu");
+    // Escape closes the menu and puts the focus back on its button.
+    await ui.keyboard.press("Escape");
+    expect(await menu.getAttribute("aria-expanded")).toBe("false");
+    expect(await ui.evaluate(() => document.activeElement?.getAttribute("aria-controls"))).toBe("sidebar");
+    // Following a link closes it, too.
+    await menu.click();
+    await ui.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Todo List" }).click();
+    await ui.getByRole("heading", { name: "Todo List", level: 1 }).waitFor();
+    expect(await menu.getAttribute("aria-expanded")).toBe("false");
+    // Nothing is wider than the phone.
+    expect(await ui.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await shot("11-phone-project");
+
+    await ui.setViewportSize({ width: 1360, height: 860 });
+    await ui.getByRole("link", { name: "Settings" }).click();
+    await ui.getByRole("heading", { name: "Language and appearance" }).waitFor();
+  });
+
   it("has labels on all form controls and switches to German", async () => {
     const unlabeled = await ui.evaluate(() =>
       [...document.querySelectorAll("input, select, textarea")]
@@ -188,7 +232,7 @@ describe.skipIf(!playwright || !docker)("builder UI", () => {
     expect(await ui.evaluate(() => document.documentElement.lang)).toBe("de");
     await ui.getByRole("link", { name: "Einstellungen" }).click();
     await ui.getByText("Keine. Es wird nichts an das Projekt oder andere gesendet.").waitFor();
-    await shot("09-settings-de");
+    await shot("12-settings-de");
   });
 
   async function expectText(text: string) {
