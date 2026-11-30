@@ -947,6 +947,16 @@ tbody tr:hover {
 .dialog-head h2 {
   margin: 0;
 }
+.dialog-heading {
+  min-width: 0;
+}
+.dialog-heading > .hint {
+  margin: var(--space-1) 0 0;
+}
+/* Room for two columns of cards, e.g. the publish dialog's targets. */
+.dialog-wide {
+  width: min(44rem, calc(100vw - 2rem));
+}
 .dialog-body {
   flex: 1 1 auto;
   min-height: 0;
@@ -2528,11 +2538,13 @@ label.field-label {
   overflow-wrap: anywhere;
 }
 
-/* Publish: the published app first, then the way to publish, then everything that manages the app. */
-.publish :where(h3, h4) {
+/* Publish tab and dialog: the published app first, then the way to publish, then everything that manages the app. */
+.publish :where(h3, h4),
+.publish-dialog :where(h3, h4) {
   margin: 0;
 }
-.publish :where(h3, h4) + .hint {
+.publish :where(h3, h4) + .hint,
+.publish-dialog :where(h3, h4) + .hint {
   margin: var(--space-1) 0 0;
 }
 .publish-head {
@@ -2646,6 +2658,90 @@ label.field-label {
 .backups-resource .table-wrap td:last-child {
   text-align: right;
 }
+/* Publish dialog: the targets as selectable cards, then the planned changes. */
+.publish-dialog {
+  gap: var(--space-5);
+}
+fieldset.publish-targets {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+fieldset.publish-targets > legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.target-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--space-2);
+}
+.target-card {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-weight: 400;
+  cursor: pointer;
+  transition: border-color var(--transition);
+}
+.target-card:hover {
+  border-color: var(--color-control);
+}
+.target-card:has(:checked) {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+.target-card:has(:focus-visible) {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 1px;
+}
+/* After the general rule for inputs: the radio button keeps its own size. */
+.target-card input[type="radio"] {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+.target-card input[type="radio"]:focus-visible {
+  outline: none;
+}
+.target-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.target-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.target-account {
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+.target-card > .badge {
+  flex: none;
+}
+.target-foot {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-2) 0 0;
+}
+
 /* Actions that cannot be undone sit apart, framed in the danger colour. */
 .danger-zone {
   border-color: var(--color-danger);

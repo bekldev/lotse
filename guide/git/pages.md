@@ -8,7 +8,7 @@ On **Providers**, under **Hosting**, connect **GitHub Pages**, **GitLab Pages** 
 
 ## Publish
 
-Choose the Pages account under **Publish to** and publish as usual. Lotse
+Choose the Pages account under **Publishing target** in the publish dialog and publish as usual. Lotse
 
 1. uses the repository named after the app, or creates it (public) if it does not exist,
 2. puts the built site on a separate branch (`gh-pages` on GitHub, `pages` on GitLab and Codeberg) as a new commit; the code on the main branch is not touched,

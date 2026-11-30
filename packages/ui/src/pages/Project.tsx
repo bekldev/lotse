@@ -5,6 +5,7 @@ import { Dialog, ErrorNote, Icon, Spinner, timeAgo } from "../components/common"
 import { JobActivity } from "../components/JobActivity";
 import { PlanCard } from "../components/PlanCard";
 import { Publish } from "../components/Publish";
+import { PublishDialog } from "../components/PublishDialog";
 import { Repository } from "../components/Repository";
 import { type MessageKey, useI18n } from "../i18n";
 import { PROJECT_STATUS } from "./Projects";
@@ -29,6 +30,9 @@ export function ProjectPage({ id }: { id: string }) {
   const [sending, setSending] = useState(false);
   const [previewKey, setPreviewKey] = useState(0);
   const [phoneWidth, setPhoneWidth] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  // Changes when a deployment from the publish dialog finished, so the Publish tab shows it.
+  const [published, setPublished] = useState(0);
   // Where the preview puts its toolbar: next to the tabs, as long as the preview is shown.
   const [toolbar, setToolbar] = useState<HTMLDivElement | null>(null);
 
@@ -52,7 +56,7 @@ export function ProjectPage({ id }: { id: string }) {
     end.current?.scrollIntoView({ block: "nearest" });
   }, [list.length]);
 
-  /** Shows a tab and moves the focus to it, e.g. from the Publish button in the header. */
+  /** Shows a tab and moves the focus to it, e.g. with the arrow keys. */
   const openTab = (next: Tab) => {
     setTab(next);
     document.getElementById(`tab-${next}`)?.focus();
@@ -87,6 +91,7 @@ export function ProjectPage({ id }: { id: string }) {
         <Spinner label={t("common.loading")} />
       </div>
     );
+  const publishable = Boolean(p.stack) && p.status !== "planned";
   // Why the message box cannot be used right now, in words the user can act on.
   const blocked =
     p.status === "planning"
@@ -112,7 +117,7 @@ export function ProjectPage({ id }: { id: string }) {
           )}
           <span className={`builder-status builder-status-${p.status}`}>{t(PROJECT_STATUS[p.status])}</span>
         </div>
-        <button type="button" className="button-primary builder-publish" onClick={() => openTab("publish")}>
+        <button type="button" className="button-primary builder-publish" onClick={() => setPublishing(true)}>
           {t("project.publish")}
         </button>
       </header>
@@ -150,7 +155,7 @@ export function ProjectPage({ id }: { id: string }) {
                             : undefined
                         : undefined
                     }
-                    onPublish={() => openTab("publish")}
+                    onPublish={() => setPublishing(true)}
                   />
                 );
               })}
@@ -258,13 +263,15 @@ export function ProjectPage({ id }: { id: string }) {
               />
             )}
             {tab === "publish" &&
-              (p.stack && p.status !== "planned" ? (
+              (publishable ? (
                 <Publish
                   project={p}
                   onChanged={() => {
                     project.reload();
                     messages.reload();
                   }}
+                  onPublish={() => setPublishing(true)}
+                  reloadKey={published}
                 />
               ) : (
                 <PanelState>
@@ -275,6 +282,19 @@ export function ProjectPage({ id }: { id: string }) {
           </div>
         </section>
       </div>
+
+      <PublishDialog
+        key={id}
+        project={p}
+        open={publishing}
+        publishable={publishable}
+        onClose={() => setPublishing(false)}
+        onFinished={() => {
+          project.reload();
+          messages.reload();
+          setPublished((n) => n + 1);
+        }}
+      />
     </div>
   );
 }

@@ -44,12 +44,18 @@ export function Dialog({
   onClose,
   children,
   actions,
+  description,
+  wide = false,
 }: {
   title: string;
   open: boolean;
   onClose: () => void;
   children: ReactNode;
   actions?: ReactNode;
+  /** A line under the title that says what the dialog is for. */
+  description?: string;
+  /** Room for two columns, e.g. the publish dialog's target cards. */
+  wide?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const t = useT();
@@ -60,11 +66,24 @@ export function Dialog({
     if (!open && dialog.open) dialog.close();
   }, [open]);
   return (
-    <dialog ref={ref} onClose={onClose} aria-labelledby="dialog-title" className="dialog">
+    <dialog
+      ref={ref}
+      onClose={onClose}
+      aria-labelledby="dialog-title"
+      aria-describedby={open && description ? "dialog-description" : undefined}
+      className={wide ? "dialog dialog-wide" : "dialog"}
+    >
       {open && (
         <>
           <header className="dialog-head">
-            <h2 id="dialog-title">{title}</h2>
+            <div className="dialog-heading">
+              <h2 id="dialog-title">{title}</h2>
+              {description && (
+                <p id="dialog-description" className="hint">
+                  {description}
+                </p>
+              )}
+            </div>
             <button type="button" className="button-quiet" onClick={onClose} aria-label={t("common.close")}>
               ✕
             </button>
