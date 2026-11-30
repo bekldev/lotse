@@ -1300,67 +1300,150 @@ fieldset.choice > legend {
   margin: 0;
 }
 
-/* --- project workspace ---------------------------------------------------- */
-.workspace {
-  display: grid;
-  grid-template-columns: minmax(20rem, 28rem) 1fr;
+/* --- project page: the builder -------------------------------------------- */
+/* A header across the page, then the conversation on the left and the app on the right. */
+.builder {
+  display: flex;
+  flex-direction: column;
   height: 100%;
+}
+.builder-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  min-height: 3.5rem;
+  padding: var(--space-2) var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+.builder-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  min-width: 0;
+}
+.builder-title h1 {
+  margin: 0;
+  font-size: var(--text-lg);
+  min-width: 0;
+}
+/* A technical value, such as the stack, in a small box. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.05rem var(--space-2);
+  border: 1px solid var(--color-control);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+/* The status as quiet text; the dot in front carries the colour. */
+.builder-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+.builder-status::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-control);
+}
+.builder-status-ready::before {
+  background: var(--color-ok);
+}
+.builder-status-failed::before {
+  background: var(--color-danger);
+}
+.builder-status-planning::before,
+.builder-status-generating::before {
+  background: var(--color-warn);
+}
+.builder-status-planned::before {
+  background: var(--color-primary);
+}
+.builder-publish {
+  flex: none;
+}
+
+.workspace {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(20rem, 31rem) minmax(0, 1fr);
 }
 
 .chat {
   display: flex;
   flex-direction: column;
   min-height: 0;
+  min-width: 0;
   border-right: 1px solid var(--color-border);
   background: var(--color-bg);
 }
-.chat-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-surface);
-}
-.chat-head h1 {
-  margin: 0;
-  font-size: var(--text-lg);
-  min-width: 0;
+/* Messages and progress scroll together; the message box stays below them. */
+.chat-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  align-content: start;
+  gap: var(--space-5);
+  padding: var(--space-5);
 }
 .messages {
   list-style: none;
   margin: 0;
-  padding: var(--space-4);
+  padding: 0;
   display: grid;
-  gap: var(--space-3);
-  overflow: auto;
-  flex: 1;
-  align-content: start;
+  gap: var(--space-5);
 }
-/* Lotse's messages sit on the surface at the left, the user's are tinted and
-   at the right, system notes are small centred lines without a bubble. */
+/* The user's messages sit in a box at the right with their time below; Lotse's
+   are plain text under a label; system notes are small centred lines. */
 .msg {
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  font-size: var(--text-sm);
   min-width: 0;
+  font-size: var(--text-sm);
 }
 .msg p:last-child {
   margin-bottom: 0;
 }
-.msg-assistant {
-  margin-right: var(--space-6);
-  border-top-left-radius: var(--radius-sm);
-  box-shadow: var(--shadow-sm);
+.msg-body {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.msg-body > * {
+  margin: 0;
 }
 .msg-user {
-  background: var(--color-primary-soft);
-  border-color: transparent;
+  display: grid;
+  justify-items: end;
+  gap: var(--space-1);
   margin-left: var(--space-6);
-  border-top-right-radius: var(--radius-sm);
+}
+.msg-user > .msg-body {
+  max-width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-sunken);
+}
+.msg-time {
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 400;
+  white-space: nowrap;
 }
 .msg-system,
 .msg-stopped {
@@ -1370,65 +1453,79 @@ fieldset.choice > legend {
   padding: var(--space-1) var(--space-3);
   border: 1px dashed var(--color-border);
   border-radius: var(--radius-full);
-  background: transparent;
-  box-shadow: none;
   color: var(--color-text-muted);
   font-size: var(--text-xs);
   text-align: center;
 }
-.msg-error {
-  border-color: var(--color-danger);
-  border-left-width: 4px;
-}
 .msg-author {
   display: flex;
-  align-items: center;
+  align-items: baseline;
+  flex-wrap: wrap;
   gap: var(--space-2);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: var(--color-text-muted);
-  margin-bottom: var(--space-1);
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 650;
+  color: var(--color-text);
 }
-.msg-assistant > .msg-author {
-  color: var(--color-primary);
+.msg-user > .msg-author {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
 }
 .msg-error > .msg-author {
   color: var(--color-danger);
+}
+.msg-error > .msg-body {
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--color-danger);
 }
 .msg-next {
   padding-top: var(--space-2);
   border-top: 1px solid var(--color-border);
   font-weight: 600;
 }
-.msg-plan {
-  padding: var(--space-2) var(--space-4);
+/* Earlier and approved plans, collapsed to one line. */
+.msg-plan > details {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
 }
 .msg-plan > details > summary {
   font-size: var(--text-xs);
-  font-weight: 700;
-  color: var(--color-text-muted);
+  font-weight: 650;
 }
-.msg-plan .pre {
-  margin-top: var(--space-2);
-}
-.msg-files {
-  margin-top: var(--space-2);
+.msg-plan > details[open] > summary {
+  margin-bottom: var(--space-2);
 }
 .msg-files-summary {
   font-size: var(--text-xs);
   color: var(--color-text-muted);
 }
+.msg-files[open] > .msg-files-summary {
+  margin-bottom: var(--space-2);
+}
 .msg-files ul {
-  margin: var(--space-1) 0 0;
-  padding-left: var(--space-5);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-family: var(--font-mono);
   font-size: var(--text-xs);
+}
+.msg-file {
+  padding: var(--space-1) var(--space-3);
+  overflow-wrap: anywhere;
+}
+.msg-file + .msg-file {
+  border-top: 1px solid var(--color-border);
 }
 .msg-proposal {
   display: grid;
   gap: var(--space-2);
   justify-items: start;
-  margin-top: var(--space-2);
   border-left-color: var(--color-primary);
 }
 
@@ -1436,9 +1533,9 @@ fieldset.choice > legend {
 .plan {
   display: grid;
   gap: var(--space-3);
-  border-color: var(--color-primary);
-  border-top-width: 4px;
-  box-shadow: var(--shadow-md);
+  padding: var(--space-4);
+  border-color: var(--color-control);
+  border-radius: var(--radius-lg);
 }
 .plan-head h3 {
   margin: 0 0 var(--space-1);
@@ -1448,7 +1545,7 @@ fieldset.choice > legend {
 }
 .plan-summary {
   margin: 0;
-  font-size: var(--text-base);
+  font-size: var(--text-sm);
 }
 .plan-section {
   padding-top: var(--space-3);
@@ -1488,12 +1585,11 @@ fieldset.choice > legend {
   padding: 0;
 }
 .plan-tags li {
-  padding: 0.1rem 0.6rem;
+  padding: 0.05rem var(--space-2);
   border: 1px solid var(--color-control);
-  border-radius: var(--radius-full);
-  background: var(--color-sunken);
+  border-radius: var(--radius-md);
+  font-family: var(--font-mono);
   font-size: var(--text-xs);
-  font-weight: 600;
 }
 .plan-notes {
   margin: 0;
@@ -1511,18 +1607,10 @@ fieldset.choice > legend {
   background: var(--color-sunken);
 }
 
-/* Progress: one line per step, the full log behind "Show all details". */
-.chat-activity {
-  padding: 0 var(--space-4) var(--space-3);
-}
+/* Progress: the steps as a compact checklist, the full log behind "Show all details". */
 .activity {
   display: grid;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
   min-width: 0;
 }
 .activity-head {
@@ -1533,58 +1621,71 @@ fieldset.choice > legend {
 }
 .activity-head h3 {
   margin: 0;
-  font-size: var(--text-base);
+  font-size: var(--text-sm);
 }
 .activity-head button {
   min-height: var(--control-height-sm);
 }
 .activity .hint {
   margin: 0;
+  font-size: var(--text-xs);
 }
 .activity-steps {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
   font-size: var(--text-sm);
 }
 .activity-step {
   display: flex;
+  align-items: center;
   gap: var(--space-2);
-  align-items: flex-start;
   min-width: 0;
+  padding: var(--space-2) var(--space-3);
+}
+.activity-step + .activity-step {
+  border-top: 1px solid var(--color-border);
 }
 .activity-step-mark {
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.25rem;
-  height: 1.25rem;
-  margin-top: 0.05rem;
-  font-weight: 700;
-}
-.activity-step-text {
-  display: grid;
-  min-width: 0;
-}
-.activity-step-running {
-  font-weight: 650;
-}
-.activity-step-done {
+  width: 1rem;
+  height: 1rem;
   color: var(--color-text-muted);
 }
-.activity-step-done .activity-step-mark {
-  color: var(--color-ok);
+.activity-step-mark .spinner-dot {
+  width: 0.8rem;
+  height: 0.8rem;
 }
-.activity-step-failed {
-  color: var(--color-danger);
+.activity-step-done .activity-step-mark {
+  color: var(--color-primary);
+}
+.activity-step-text {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.activity-step-label {
+  flex: 0 1 auto;
+  font-weight: 600;
 }
 .activity-step-stopped {
   color: var(--color-text-muted);
 }
+.activity-step-failed,
+.activity-step-failed .activity-step-mark {
+  color: var(--color-danger);
+}
 .activity-now {
+  flex: 1 1 0;
+  min-width: 0;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   font-weight: 400;
@@ -1592,6 +1693,14 @@ fieldset.choice > legend {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.activity-step-time {
+  flex: none;
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
 }
 .activity-log-summary {
   font-size: var(--text-xs);
@@ -1636,54 +1745,109 @@ fieldset.choice > legend {
   font-style: italic;
 }
 
-/* The message box: always at the bottom of the conversation, with a line that
-   says how to send or why it is not available right now. */
+/* The message box: one framed field with the hint and the send button inside;
+   the hint says how to send or why the box is not available right now. */
 .composer {
   display: grid;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-3) var(--space-4) var(--space-4);
   border-top: 1px solid var(--color-border);
-  background: var(--color-surface);
+  background: var(--color-bg);
 }
 .composer-label {
-  font-weight: 650;
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-text-muted);
 }
-.composer-row {
-  display: flex;
-  gap: var(--space-2);
-  align-items: flex-end;
+.composer-box {
+  display: grid;
+  border: 1px solid var(--color-control);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  transition: border-color var(--transition);
+}
+.composer-box:hover {
+  border-color: var(--color-text-muted);
+}
+/* The frame shows the focus of the field inside it. */
+.composer-box:has(.composer-input:focus-visible) {
+  border-color: var(--color-focus);
+  outline: 3px solid var(--color-focus);
+  outline-offset: 1px;
+}
+.composer-box-blocked {
+  background: var(--color-sunken);
 }
 .composer-input {
-  flex: 1;
-  min-width: 0;
+  min-height: 4.5rem;
+  padding: var(--space-3) var(--space-3) var(--space-1);
+  border: none;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: transparent;
   resize: vertical;
 }
+.composer-input:focus-visible {
+  outline: none;
+}
 .composer-input:disabled {
-  background: var(--color-sunken);
   cursor: not-allowed;
+}
+.composer-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-2) var(--space-2) var(--space-3);
 }
 .composer-hint {
   margin: 0;
+  align-self: center;
+  color: var(--color-text-muted);
   font-size: var(--text-xs);
 }
 .composer-blocked {
   color: var(--color-text);
 }
+.composer-foot > button {
+  flex: none;
+}
 
+/* The app: tabs as a segmented control with the preview's toolbar beside them,
+   the open tab in a framed panel below. */
 .side {
   display: flex;
   flex-direction: column;
+  gap: var(--space-3);
   min-height: 0;
   min-width: 0;
-  background: var(--color-surface);
+  padding: var(--space-4);
+  background: var(--color-bg);
+}
+.side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+}
+.side-tools {
+  display: flex;
+  flex: 1 1 auto;
+  justify-content: flex-end;
+  min-width: 0;
+}
+.side-tools:empty {
+  display: none;
 }
 .tabs {
-  display: flex;
-  flex: none;
-  gap: var(--space-1);
-  padding: 0 var(--space-3);
-  border-bottom: 1px solid var(--color-border);
+  display: inline-flex;
+  flex: 0 1 auto;
+  gap: 2px;
+  max-width: 100%;
+  padding: 3px;
+  border: 1px solid var(--color-control);
+  border-radius: var(--radius-md);
+  background: var(--color-sunken);
   overflow-x: auto;
   scrollbar-width: thin;
 }
@@ -1692,14 +1856,13 @@ fieldset.choice > legend {
   /* A column, so the hidden bold copy of the label below adds width but no height. */
   flex-direction: column;
   gap: 0;
-  min-height: 2.75rem;
-  padding: var(--space-2) var(--space-3);
+  min-height: var(--control-height-sm);
+  padding: var(--space-1) var(--space-3);
   border: none;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-text-muted);
-  font-weight: 550;
+  font-weight: 500;
 }
 /* Reserves the width of the bold label, so selecting a tab does not move the others. */
 .tab::after {
@@ -1707,20 +1870,20 @@ fieldset.choice > legend {
   height: 0;
   overflow: hidden;
   visibility: hidden;
-  font-weight: 650;
+  font-weight: 600;
   user-select: none;
   pointer-events: none;
 }
 .tab:hover:not(:disabled) {
   background: transparent;
   color: var(--color-text);
-  border-bottom-color: var(--color-control);
 }
 .tab[aria-selected="true"],
 .tab[aria-selected="true"]:hover {
-  color: var(--color-primary);
-  border-bottom-color: var(--color-primary);
-  font-weight: 650;
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-control);
+  color: var(--color-text);
+  font-weight: 600;
 }
 .tab:focus-visible {
   outline-offset: -3px;
@@ -1731,6 +1894,9 @@ fieldset.choice > legend {
   overflow: auto;
   display: flex;
   flex-direction: column;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
 }
 .pane {
   padding: var(--space-5);
@@ -1769,8 +1935,14 @@ fieldset.choice > legend {
   min-height: var(--control-height-sm);
   padding: var(--space-1) var(--space-3);
 }
+/* A square button with only an icon; its name comes from aria-label. */
+.button-icon,
+.button.button-icon {
+  width: var(--control-height-sm);
+  padding: 0;
+}
 
-/* Preview: the app gets all the room; the bar above it stays small. */
+/* Preview: the address, reload, open and the width switch; the app gets all the room. */
 .preview {
   display: flex;
   flex-direction: column;
@@ -1780,29 +1952,51 @@ fieldset.choice > legend {
 .preview-bar {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-bg);
+  min-width: 0;
 }
 .preview-url {
-  flex: 1 1 12rem;
-  min-width: 0;
+  flex: 1 1 10rem;
+  min-width: 6rem;
+  max-width: 24rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-full);
-  background: var(--color-surface);
+  padding: 0.3rem var(--space-3);
   border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
   color: var(--color-text-muted);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
 }
-.preview-actions {
-  display: flex;
-  gap: var(--space-2);
+.preview-width {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--color-control);
+  border-radius: var(--radius-md);
+  background: var(--color-sunken);
+}
+.preview-width button {
+  width: 1.85rem;
+  min-height: 1.6rem;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+}
+.preview-width button:hover:not(:disabled) {
+  background: transparent;
+  color: var(--color-text);
+}
+.preview-width button[aria-pressed="true"] {
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-control);
+  color: var(--color-text);
 }
 .preview iframe {
   flex: 1;
@@ -1811,6 +2005,18 @@ fieldset.choice > legend {
   border: 0;
   /* The previewed app brings its own colours. */
   background: #ffffff;
+}
+/* At phone width the app is 390 px wide, centred, as on a phone. */
+.preview-phone {
+  align-items: center;
+  padding: var(--space-4);
+  background: var(--color-sunken);
+}
+.preview-phone iframe {
+  width: 390px;
+  max-width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
 }
 
 /* Files: the list on the left, the file on the right, each scrolling on its own. */
@@ -2630,18 +2836,25 @@ label.field-label {
     border-radius: var(--radius-full);
     padding: var(--space-1) var(--space-3);
   }
-  .workspace {
-    grid-template-columns: 1fr;
+  /* One column: the page scrolls as a whole, the conversation first, then the app. */
+  .builder {
     height: auto;
+    min-height: 100%;
+  }
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
   }
   .chat {
     border-right: none;
     border-bottom: 1px solid var(--color-border);
   }
+  .chat-scroll {
+    overflow: visible;
+  }
   .side {
     min-height: 70vh;
   }
-  /* The message box stays in reach while scrolling through the conversation. */
+  /* The message box stays at the bottom of the screen while scrolling through the conversation. */
   .composer {
     position: sticky;
     bottom: 0;
@@ -2706,20 +2919,32 @@ label.field-label {
   .pane {
     padding: var(--space-4) var(--space-3);
   }
-  .messages {
-    padding: var(--space-3);
+  .builder-head {
+    padding: var(--space-2) var(--space-3);
+  }
+  .chat-scroll {
+    padding: var(--space-4) var(--space-3);
   }
   .msg-user {
     margin-left: var(--space-4);
   }
-  .msg-assistant {
-    margin-right: 0;
-  }
-  .chat-activity {
-    padding: 0 var(--space-3) var(--space-3);
-  }
   .composer {
+    padding: var(--space-2) var(--space-3) var(--space-3);
+  }
+  .side {
     padding: var(--space-3);
+  }
+  .tab {
+    padding: var(--space-1) var(--space-2);
+  }
+  .side-tools {
+    flex-basis: 100%;
+  }
+  .preview-url {
+    max-width: none;
+  }
+  .preview-phone {
+    padding: var(--space-2);
   }
   .plan-actions > button {
     flex: 1 1 100%;
@@ -2743,15 +2968,6 @@ label.field-label {
   .code-line::before {
     width: 2rem;
     margin-right: 0.5rem;
-  }
-  .preview-bar {
-    padding: var(--space-2);
-  }
-  .preview-actions {
-    flex: 1 1 100%;
-  }
-  .preview-actions > * {
-    flex: 1;
   }
   .panel-state {
     padding: var(--space-5) var(--space-4);

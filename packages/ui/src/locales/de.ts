@@ -58,6 +58,8 @@ export const de: Record<keyof typeof en, string> = {
   "projects.col.changed": "Letzte Änderung",
   "projects.col.action": "Aktion",
 
+  "project.publish": "App veröffentlichen",
+
   "chat.title": "Unterhaltung",
   "chat.you": "Du",
   "chat.system": "Hinweis",
@@ -136,6 +138,10 @@ export const de: Record<keyof typeof en, string> = {
   "preview.reload": "Neu laden",
   "preview.open": "In neuem Tab öffnen",
   "preview.frameTitle": "Vorschau von {app}",
+  "preview.tools": "Werkzeuge der Vorschau",
+  "preview.width": "Breite der Vorschau",
+  "preview.full": "Volle Breite",
+  "preview.phone": "Handybreite (390 px)",
 
   "files.list": "Dateien des Projekts",
   "files.empty": "Noch keine Dateien.",

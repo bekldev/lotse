@@ -2,7 +2,7 @@
 
 ## Describe a change
 
-Under **Describe a change**, write what should be different and choose **Send** (or press <kbd>Ctrl</kbd>+<kbd>Enter</kbd>). For example:
+In the message box under **Describe a change**, at the bottom of the conversation, write what should be different and choose **Send** (or press <kbd>Ctrl</kbd>+<kbd>Enter</kbd>). For example:
 
 - _Make the sign-up button green and larger._
 - _Add a page that lists all sign-ups for the studio, protected by a password._

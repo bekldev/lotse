@@ -2,6 +2,15 @@ import { type ReactNode, useEffect, useRef } from "react";
 import type { ApiError } from "../api";
 import { useT } from "../i18n";
 
+/** Line icons in the text colour; decorative, so screen readers skip them. */
+export function Icon({ children }: { children: ReactNode }) {
+  return (
+    <svg className="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+      {children}
+    </svg>
+  );
+}
+
 export function ErrorNote({ error }: { error: ApiError | Error | undefined | null }) {
   if (!error) return null;
   const hints = "body" in error ? error.body.hints : [];
