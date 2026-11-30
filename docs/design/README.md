@@ -2,11 +2,11 @@
 
 The images in this folder show the intended look of the Lotse interface, in light and dark mode:
 
-| Mockup | Page |
-|---|---|
-| `project_overview_light.png`, `project_overview_dark.png` | Project list (`/`) |
-| `builder_light.png`, `builder_dark.png` | Project page (`/projects/:id`) |
-| `publish_light.png`, `publish_dark.png` | Publish dialog on the project page |
+| Mockup                                                                    | Page                                   |
+| ------------------------------------------------------------------------- | -------------------------------------- |
+| `project_overview_light.png`, `project_overview_dark.png`                 | Project list (`/`)                     |
+| `builder_light.png`, `builder_dark.png`                                   | Project page (`/projects/:id`)         |
+| `publish_light.png`, `publish_dark.png`                                   | Publish dialog on the project page     |
 | `connections_and_settings_light.png`, `connections_and_settings_dark.png` | Connections and settings (`/settings`) |
 
 ## Ground rule
@@ -29,17 +29,17 @@ The images in this folder show the intended look of the Lotse interface, in ligh
 
 ## Decisions where the mockups and the app differ
 
-| Mockup | What applies |
-|---|---|
-| No plan step in the builder | The plan stays: after describing an app, Lotse shows the plan in the conversation with **Build it** and **Change the plan**. Nothing is built before that. |
-| No prompt for new apps | "New project" opens a page with the description field and options (the current start page prompt). Planning then works as today. |
-| Only Preview and Files | Versions, Publish and Usage stay as tabs next to Preview and Files. |
-| Publish with one click | The explicit confirmation before the first deployment to a target stays. Changing domains, rollbacks and deleting keep their confirmations too. |
-| Four model providers as radio buttons | All current options stay, including OpenAI-compatible, the planning model and free model ids. |
-| Step durations, file sizes, model name per message, sandbox port | Only if the API already provides them. |
-| Name and email of a person in the sidebar | Only in the web app with sign-in (`auth: "oidc"`), together with "Sign out". Not in single-user mode or the desktop app. |
-| One "Save settings" button for the whole page | Keep how each section saves today. |
-| Language selector | Moves into settings; the sign-in page keeps its own selector. |
+| Mockup                                                           | What applies                                                                                                                                               |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| No plan step in the builder                                      | The plan stays: after describing an app, Lotse shows the plan in the conversation with **Build it** and **Change the plan**. Nothing is built before that. |
+| No prompt for new apps                                           | "New project" opens a page with the description field and options (the current start page prompt). Planning then works as today.                           |
+| Only Preview and Files                                           | Versions, Publish and Usage stay as tabs next to Preview and Files.                                                                                        |
+| Publish with one click                                           | The explicit confirmation before the first deployment to a target stays. Changing domains, rollbacks and deleting keep their confirmations too.            |
+| Four model providers as radio buttons                            | All current options stay, including OpenAI-compatible, the planning model and free model ids.                                                              |
+| Step durations, file sizes, model name per message, sandbox port | Only if the API already provides them.                                                                                                                     |
+| Name and email of a person in the sidebar                        | Only in the web app with sign-in (`auth: "oidc"`), together with "Sign out". Not in single-user mode or the desktop app.                                   |
+| One "Save settings" button for the whole page                    | Keep how each section saves today.                                                                                                                         |
+| Language selector                                                | Moves into settings; the sign-in page keeps its own selector.                                                                                              |
 
 ## Constraints that always apply
 
