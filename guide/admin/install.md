@@ -22,7 +22,7 @@ Note the issuer URL, the client ID and the client secret.
 ## 2. Configure
 
 ```sh
-git clone https://github.com/bennet0904/lotse.git
+git clone https://github.com/bekldev/lotse.git
 cd lotse/deploy
 cp .env.example .env
 ```

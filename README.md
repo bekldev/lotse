@@ -51,15 +51,15 @@ cp deploy/.env.example deploy/.env           # set LOTSE_MASTER_KEY, OpenID Conn
 docker compose -f deploy/compose.yaml up -d
 ```
 
-The handbook explains the [installation step by step](https://bennet0904.github.io/lotse/admin/install): identity provider, preview domain, reverse proxy and sandbox isolation.
+The handbook explains the [installation step by step](https://bekldev.github.io/lotse/admin/install): identity provider, preview domain, reverse proxy and sandbox isolation.
 
 ### Use the desktop app
 
-Download the installer for your platform from the [releases page](https://github.com/bennet0904/lotse/releases/latest). The desktop app needs a container runtime for previews: Podman, Docker Desktop, Docker Engine or OrbStack. See the [handbook](https://bennet0904.github.io/lotse/start/desktop).
+Download the installer for your platform from the [releases page](https://github.com/bekldev/lotse/releases/latest). The desktop app needs a container runtime for previews: Podman, Docker Desktop, Docker Engine or OrbStack. See the [handbook](https://bekldev.github.io/lotse/start/desktop).
 
 ## Documentation
 
-**[The Lotse handbook](https://bennet0904.github.io/lotse/)** explains how to install, build, publish and operate: the desktop app, the builder, providers, publishing, Git platforms, the command line and running the web app for a team. Its sources are in [`guide/`](guide/).
+**[The Lotse handbook](https://bekldev.github.io/lotse/)** explains how to install, build, publish and operate: the desktop app, the builder, providers, publishing, Git platforms, the command line and running the web app for a team. Its sources are in [`guide/`](guide/).
 
 For developers:
 

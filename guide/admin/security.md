@@ -31,4 +31,4 @@ Lotse holds credentials for your providers and servers and runs code written by 
 
 ## Reporting a vulnerability
 
-Please report vulnerabilities privately as described in the [security policy](https://github.com/bennet0904/lotse/security/policy). We respond within 7 days.
+Please report vulnerabilities privately as described in the [security policy](https://github.com/bekldev/lotse/security/policy). We respond within 7 days.

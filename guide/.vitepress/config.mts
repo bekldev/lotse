@@ -1,13 +1,13 @@
 import { defineConfig } from "vitepress";
 
-const repo = "https://github.com/bennet0904/lotse";
+const repo = "https://github.com/bekldev/lotse";
 
 // The handbook for people who use and run Lotse. Developer documentation lives in docs/ in the repository.
 export default defineConfig({
   title: "Lotse",
   description: "Turn a prompt into a running app and deploy it anywhere.",
   lang: "en-US",
-  // Published at https://bennet0904.github.io/lotse/
+  // Published at https://bekldev.github.io/lotse/
   base: "/lotse/",
   cleanUrls: true,
   lastUpdated: true,
@@ -18,7 +18,7 @@ export default defineConfig({
       { text: "Get started", link: "/start/introduction" },
       { text: "Handbook", link: "/build/first-app" },
       { text: "Administration", link: "/admin/install" },
-      { text: "Status", link: "https://bennet0904.github.io/lotse/status/", target: "_self" },
+      { text: "Status", link: "https://bekldev.github.io/lotse/status/", target: "_self" },
       { text: "Download", link: `${repo}/releases/latest` },
     ],
     sidebar: [
