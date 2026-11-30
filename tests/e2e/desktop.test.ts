@@ -74,7 +74,7 @@ describe.skipIf(!playwright || !electronBinary || !built || !display)("desktop a
       },
     });
     page = await app.firstWindow();
-    await page.getByRole("heading", { name: "What do you want to build?" }).waitFor({ timeout: 60_000 });
+    await page.getByRole("heading", { name: "Your apps", level: 1 }).waitFor({ timeout: 60_000 });
   };
   const api = <T>(path: string, init?: { method?: string; body?: unknown }) =>
     page.evaluate(

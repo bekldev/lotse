@@ -5,6 +5,7 @@ import { MenuIcon, Sidebar } from "./components/Sidebar";
 import { LOCALES, type Locale, useI18n } from "./i18n";
 import logo from "./logo.svg";
 import { Accounts } from "./pages/Accounts";
+import { NewProject } from "./pages/NewProject";
 import { ProjectPage } from "./pages/Project";
 import { Projects } from "./pages/Projects";
 import { type Config, Settings } from "./pages/Settings";
@@ -61,6 +62,8 @@ export function App() {
         <ProjectPage key={project} id={project} />
       ) : path === "/accounts" ? (
         <Accounts desktop={config.data.desktop} />
+      ) : path === "/new" ? (
+        <NewProject />
       ) : path === "/settings" ? (
         <Settings me={user} config={config.data} />
       ) : (

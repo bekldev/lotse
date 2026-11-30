@@ -19,7 +19,7 @@ Next to every setting, a badge says whether it is **Set here**, comes **From the
 
 ## Choosing a model per app
 
-Under **Options** on the start page you can name a different model for one app, e.g. `ollama:qwen3-coder` to try a local model, or a cheaper model for a simple page.
+Under **Options** on the **New app** page you can name a different model for one app, e.g. `ollama:qwen3-coder` to try a local model, or a cheaper model for a simple page.
 
 | Write                       | For                                                            |
 | --------------------------- | -------------------------------------------------------------- |

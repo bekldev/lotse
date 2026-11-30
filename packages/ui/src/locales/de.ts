@@ -45,7 +45,8 @@ export const de: Record<keyof typeof en, string> = {
   "projects.yours": "Deine Apps",
   "projects.empty.title": "Noch keine Apps",
   "projects.empty.text":
-    "Beschreibe oben deine erste App und wähle „App planen“. Lotse zeigt dir zuerst einen Plan; gebaut wird erst, wenn du „Jetzt bauen“ wählst.",
+    "Beschreibe deine erste App und wähle „App planen“. Lotse zeigt dir zuerst einen Plan; gebaut wird erst, wenn du „Jetzt bauen“ wählst.",
+  "projects.empty.action": "Neue App starten",
   "projects.changed": "Geändert {when}",
 
   "chat.title": "Unterhaltung",

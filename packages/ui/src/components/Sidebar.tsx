@@ -94,7 +94,7 @@ export function Sidebar({
       </div>
 
       <nav className="sidebar-nav" aria-label={t("nav.main")}>
-        <Link to="/" className="button sidebar-new" current={path === "/"}>
+        <Link to="/new" className="button sidebar-new" current={path === "/new"}>
           <PlusIcon />
           {t("nav.newApp")}
         </Link>
@@ -117,7 +117,7 @@ export function Sidebar({
 
         <div className="sidebar-apps-head">
           <span id="sidebar-apps">{t("nav.projects")}</span>
-          <Link to="/" className="sidebar-all">
+          <Link to="/" className="sidebar-all" current={path === "/"}>
             {t("nav.viewAll")}
           </Link>
         </div>

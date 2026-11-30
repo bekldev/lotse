@@ -41,7 +41,8 @@ export const en = {
   "projects.create": "Plan the app",
   "projects.yours": "Your apps",
   "projects.empty.title": "No apps yet",
-  "projects.empty.text": "Describe your first app above and choose “Plan the app”. Lotse shows you a plan first; nothing is built until you choose “Build it”.",
+  "projects.empty.text": "Describe your first app and choose “Plan the app”. Lotse shows you a plan first; nothing is built until you choose “Build it”.",
+  "projects.empty.action": "Start a new app",
   "projects.changed": "Changed {when}",
 
   "chat.title": "Conversation",
