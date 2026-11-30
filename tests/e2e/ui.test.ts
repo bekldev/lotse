@@ -149,22 +149,41 @@ describe.skipIf(!playwright || !docker)("builder UI", () => {
   it("publishes with one click after the first deployment was approved", async () => {
     await ui.getByRole("link", { name: "View all" }).click();
     await ui.getByRole("main").getByRole("link", { name: "Todo List", exact: true }).click();
-    await ui.getByRole("tab", { name: "Publish" }).click();
-    await ui.getByRole("button", { name: "Check what will happen" }).click();
-    await ui.getByText("First deployment to Fake Cloud").waitFor();
-    await ui.getByRole("button", { name: "Publish", exact: true }).click();
-    // Nothing is deployed until the dialog is confirmed.
-    await ui.getByRole("heading", { name: "Publish for the first time?" }).waitFor();
+    await ui.getByRole("button", { name: "Publish app" }).click();
+    const dialog = ui.getByRole("dialog", { name: "Publish Todo List" });
+    // The connected account is a selectable card; the planned changes appear without deploying anything.
+    expect(await dialog.getByRole("radio", { name: /Fake Cloud/ }).isChecked()).toBe(true);
+    await dialog.getByText("First deployment to Fake Cloud").waitFor();
+    await shot("06-plan");
+    await dialog.getByRole("button", { name: "Publish", exact: true }).click();
+    // Nothing is deployed until the first deployment is confirmed in the dialog's second step.
+    const confirm = ui.getByRole("dialog", { name: "Publish for the first time?" });
+    await confirm.getByRole("heading", { name: "Publish for the first time?" }).waitFor();
+    expect(provider.apps.size).toBe(0);
+    // Going back and Escape both leave without deploying.
+    await confirm.getByRole("button", { name: "Back" }).click();
+    await dialog.getByText("First deployment to Fake Cloud").waitFor();
+    await ui.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
+    expect(provider.apps.size).toBe(0);
+    await ui.getByRole("button", { name: "Publish app" }).click();
+    await dialog.getByText("First deployment to Fake Cloud").waitFor();
+    await dialog.getByRole("button", { name: "Publish", exact: true }).click();
+    await confirm.waitFor();
     expect(provider.apps.size).toBe(0);
     await shot("06-approve");
-    await ui.getByRole("button", { name: "Yes, publish" }).click();
-    await ui.getByText("Your app is live:").waitFor({ timeout: 120_000 });
-    await ui
-      .getByRole("link", { name: `${baseUrl}/?app=todo-list` })
-      .first()
-      .waitFor();
+    await confirm.getByRole("button", { name: "Yes, publish" }).click();
+    // Progress and the result show inside the dialog.
+    await dialog.getByText("Your app is live:").waitFor({ timeout: 120_000 });
+    await dialog.getByRole("link", { name: `${baseUrl}/?app=todo-list` }).waitFor();
     expect(provider.apps.get("todo-list")?.live).toBe("dep-1");
     await shot("07-published");
+    await dialog.getByRole("button", { name: "Close", exact: true }).last().click();
+    await dialog.waitFor({ state: "hidden" });
+    // The Publish tab keeps the published app and its history.
+    await ui.getByRole("tab", { name: "Publish" }).click();
+    await ui.getByRole("heading", { name: "Published app", exact: true }).waitFor();
+    await ui.getByRole("heading", { name: "Deployments", exact: true }).waitFor();
   });
 
   it("keeps language-model keys in the settings without showing them again", async () => {
@@ -219,6 +238,17 @@ describe.skipIf(!playwright || !docker)("builder UI", () => {
     // Nothing is wider than the phone.
     expect(await ui.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     await shot("11-phone-project");
+
+    // The publish dialog fits the phone, keeps the focus inside and closes with Escape.
+    await ui.getByRole("button", { name: "Publish app" }).click();
+    const publish = ui.getByRole("dialog", { name: "Publish Todo List" });
+    await publish.getByText("Update at Fake Cloud").waitFor();
+    expect((await publish.boundingBox())?.width).toBeLessThanOrEqual(390);
+    expect(await publish.evaluate((d) => d.scrollWidth <= d.clientWidth)).toBe(true);
+    expect(await ui.evaluate(() => Boolean(document.activeElement?.closest("dialog")))).toBe(true);
+    await shot("11-phone-publish");
+    await ui.keyboard.press("Escape");
+    await publish.waitFor({ state: "hidden" });
 
     // The list of apps scrolls sideways inside its own region, which the keyboard reaches.
     await menu.click();
