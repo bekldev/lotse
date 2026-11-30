@@ -7,21 +7,27 @@ import { readFile } from "node:fs/promises";
 
 const css = await readFile(new URL("../src/styles.css", import.meta.url), "utf8");
 
-/** The custom properties of the first block that starts after `marker`. */
-function tokens(marker: string): Map<string, string> {
-  const start = css.indexOf(marker);
-  if (start < 0) throw new Error(`${marker} not found in styles.css`);
-  const open = css.indexOf("{", css.indexOf(":root", start));
+/** The colour tokens of the first `:root` block: each a light-dark() pair, split into the two themes. */
+function tokens(): { light: Map<string, string>; dark: Map<string, string> } {
+  const open = css.indexOf("{", css.indexOf(":root {"));
   const close = css.indexOf("}", open);
-  const found = new Map<string, string>();
+  const light = new Map<string, string>();
+  const dark = new Map<string, string>();
   for (const [, name, value] of css.slice(open + 1, close).matchAll(/(--color-[a-z-]+):\s*([^;]+);/g)) {
-    found.set(name as string, (value as string).trim());
+    const pair = /^light-dark\(\s*(#[0-9a-f]{6})\s*,\s*(#[0-9a-f]{6})\s*\)$/i.exec((value as string).trim());
+    if (pair) {
+      light.set(name as string, pair[1] as string);
+      dark.set(name as string, pair[2] as string);
+    } else {
+      // Not a pair of hex colours (such as the overlay): fine as long as no pair below uses it.
+      light.set(name as string, (value as string).trim());
+      dark.set(name as string, (value as string).trim());
+    }
   }
-  return found;
+  return { light, dark };
 }
 
-const light = tokens(":root {");
-const dark = new Map([...light, ...tokens("@media (prefers-color-scheme: dark)")]);
+const { light, dark } = tokens();
 
 function luminance(hex: string): number {
   const match = /^#([0-9a-f]{6})$/i.exec(hex);
@@ -39,7 +45,7 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-const SURFACES = ["bg", "surface", "sunken"];
+const SURFACES = ["bg", "surface", "sunken", "selected"];
 const PAIRS: [foreground: string, backgrounds: string[], minimum: number][] = [
   // Body text: 7:1, more than AA asks for.
   ["text", [...SURFACES, "primary-soft", "danger-soft", "ok-soft", "warn-soft"], 7],
@@ -56,6 +62,11 @@ const PAIRS: [foreground: string, backgrounds: string[], minimum: number][] = [
   ["control", SURFACES, 3],
   ["focus", SURFACES, 3],
 ];
+
+test("every colour token has a value for light and for dark mode", () => {
+  const single = [...light].filter(([name, value]) => value === dark.get(name) && !name.startsWith("--color-overlay")).map(([name]) => name);
+  expect(single).toEqual([]);
+});
 
 describe.each([
   ["light", light],

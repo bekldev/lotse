@@ -2,40 +2,51 @@
  * Lotse design tokens and components.
  *
  * Every page builds on the tokens below; components never use raw colours.
- * The look is calm and quiet: cool "harbour" greys tinted towards blue, one
- * pilot blue for actions and focus, and colour otherwise only for status.
+ * The look is calm and neutral: a warm off-white in light mode, near-black in
+ * dark mode, one dark blue accent (a light periwinkle in dark mode) for actions
+ * and focus, thin borders, small radii, and colour otherwise only for status.
+ *
+ * Each colour is a light-dark() pair: the first value is for light mode, the
+ * second for dark mode. The mode follows the operating system unless the
+ * appearance setting puts `data-theme="light"` or `"dark"` on the root element
+ * (see theme.ts).
  *
  * Colours meet WCAG 2.2 AA contrast in both themes: body text 7:1 or better,
  * muted text, links and status text 4.5:1 or better, control borders and the
  * focus ring 3:1 or better. packages/ui/test/contrast.test.ts checks this.
  */
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+
 :root {
   color-scheme: light dark;
 
   /* Colour: surfaces */
-  --color-bg: #f5f7fa;
-  --color-surface: #ffffff;
-  --color-sunken: #eceff4;
-  --color-overlay: rgb(9 14 24 / 55%);
+  --color-bg: light-dark(#fcf8f9, #0e0e0f);
+  --color-surface: light-dark(#ffffff, #1a191b);
+  --color-sunken: light-dark(#f6f3f4, #131314);
+  /* The current item in a list, such as the open app in the sidebar. */
+  --color-selected: light-dark(#eae7ea, #262528);
+  --color-overlay: light-dark(rgb(28 27 29 / 45%), rgb(0 0 0 / 65%));
   /* Colour: text and lines */
-  --color-text: #131a27;
-  --color-text-muted: #4a5466;
-  --color-border: #dce1e9;
-  --color-control: #79839a;
+  --color-text: light-dark(#252427, #e7e4e8);
+  --color-text-muted: light-dark(#5c5b5f, #acaaad);
+  --color-border: light-dark(#dcd9dc, #343336);
+  --color-control: light-dark(#807e83, #706e73);
   /* Colour: actions */
-  --color-primary: #1d4ed8;
-  --color-primary-hover: #1a3fae;
-  --color-on-primary: #ffffff;
-  --color-primary-soft: #e7edfc;
-  --color-link: #1a44bf;
-  --color-focus: #1d4ed8;
+  --color-primary: light-dark(#0037b0, #b7c4ff);
+  --color-primary-hover: light-dark(#002a8a, #d0d9ff);
+  --color-on-primary: light-dark(#ffffff, #002682);
+  --color-primary-soft: light-dark(#ebeffb, #1f2640);
+  --color-link: light-dark(#0037b0, #b7c4ff);
+  --color-focus: light-dark(#0037b0, #b7c4ff);
   /* Colour: status */
-  --color-danger: #b42318;
-  --color-danger-soft: #fdeceb;
-  --color-ok: #14663a;
-  --color-ok-soft: #e4f4ea;
-  --color-warn: #774900;
-  --color-warn-soft: #fcf1d4;
+  --color-danger: light-dark(#a61b2b, #ff97a3);
+  --color-danger-soft: light-dark(#ffe4e1, #3b1a21);
+  --color-ok: light-dark(#1b6a3a, #86d7a2);
+  --color-ok-soft: light-dark(#e2f2e7, #13261b);
+  --color-warn: light-dark(#764a00, #efcd7f);
+  --color-warn-soft: light-dark(#fbefd4, #30270f);
 
   /* Spacing, on a 4px grid */
   --space-1: 0.25rem;
@@ -46,18 +57,18 @@
   --space-6: 2rem;
   --space-7: 3rem;
 
-  /* Shape and depth */
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  /* Shape and depth: thin lines, small radii, hardly any shadow. */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
   --radius-full: 999px;
-  --shadow-sm: 0 1px 2px rgb(16 24 40 / 6%);
-  --shadow-md: 0 1px 3px rgb(16 24 40 / 8%), 0 4px 12px rgb(16 24 40 / 6%);
-  --shadow-lg: 0 12px 32px rgb(16 24 40 / 18%);
+  --shadow-sm: 0 1px 2px light-dark(rgb(28 27 29 / 4%), transparent);
+  --shadow-md: 0 1px 3px light-dark(rgb(28 27 29 / 7%), transparent), 0 4px 12px light-dark(rgb(28 27 29 / 5%), transparent);
+  --shadow-lg: 0 12px 32px light-dark(rgb(28 27 29 / 16%), rgb(0 0 0 / 55%));
 
-  /* Type */
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  /* Type: both fonts are bundled (SIL Open Font License), so the desktop app works offline. */
+  --font-sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;
@@ -70,6 +81,7 @@
   /* Sizes */
   --control-height: 2.5rem;
   --control-height-sm: 2rem;
+  --sidebar-width: 15rem;
   --page-width: 64rem;
   --page-width-narrow: 48rem;
   --transition: 120ms ease-out;
@@ -82,33 +94,12 @@
   text-rendering: optimizeLegibility;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    /* Deep water, not black. */
-    --color-bg: #0c111a;
-    --color-surface: #141a25;
-    --color-sunken: #1b2230;
-    --color-overlay: rgb(2 5 10 / 70%);
-    --color-text: #e6eaf1;
-    --color-text-muted: #a6afc0;
-    --color-border: #2a3243;
-    --color-control: #6e7a90;
-    --color-primary: #8eb0ff;
-    --color-primary-hover: #b2c9ff;
-    --color-on-primary: #0a1220;
-    --color-primary-soft: #1b2947;
-    --color-link: #9dbbff;
-    --color-focus: #8eb0ff;
-    --color-danger: #ff9f94;
-    --color-danger-soft: #3a1a19;
-    --color-ok: #7fdba0;
-    --color-ok-soft: #12291b;
-    --color-warn: #f4cf7c;
-    --color-warn-soft: #33280e;
-    --shadow-sm: none;
-    --shadow-md: 0 0 0 1px rgb(255 255 255 / 2%);
-    --shadow-lg: 0 16px 40px rgb(0 0 0 / 50%);
-  }
+/* The appearance setting overrides the operating system's choice. */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -387,23 +378,29 @@ pre code {
   overflow-wrap: anywhere;
 }
 
-/* --- header --------------------------------------------------------------- */
-.top {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2) var(--space-5);
-  padding: var(--space-2) var(--space-4);
-  min-height: 3.5rem;
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-surface);
-  flex-wrap: wrap;
+/* --- shell: sidebar and page ---------------------------------------------- */
+.shell {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
 }
+
+.icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .brand {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  font-weight: 700;
-  font-size: var(--text-lg);
+  font-weight: 650;
+  font-size: var(--text-base);
   letter-spacing: -0.01em;
   color: var(--color-text);
   text-decoration: none;
@@ -411,51 +408,198 @@ pre code {
 .brand img {
   border-radius: var(--radius-sm);
 }
-.top nav {
-  display: flex;
-  gap: var(--space-1);
+
+/* Only on phones: the bar with the menu button. */
+.mobile-bar {
+  display: none;
 }
-.top nav a {
-  display: inline-flex;
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+  padding: var(--space-3);
+  background: var(--color-sunken);
+  border-right: 1px solid var(--color-border);
+}
+.sidebar-head {
+  display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-1);
+}
+.sidebar-version {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+.sidebar-nav {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.button.sidebar-new {
+  justify-content: flex-start;
   min-height: var(--control-height-sm);
   padding: var(--space-1) var(--space-3);
+}
+
+.sidebar-search {
+  position: relative;
+}
+.sidebar-search .icon {
+  position: absolute;
+  left: var(--space-3);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+.sidebar-search input[type="search"] {
+  min-height: var(--control-height-sm);
+  padding: var(--space-1) var(--space-3) var(--space-1) 2.125rem;
+  font-size: var(--text-sm);
+}
+
+.sidebar-apps-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2) 0;
+  font-size: var(--text-xs);
+  font-weight: 550;
+  color: var(--color-text-muted);
+}
+.sidebar-all {
+  text-decoration: none;
+}
+.sidebar-all:hover {
+  text-decoration: underline;
+}
+/* The list scrolls on its own; providers, settings and the person stay in view. */
+.sidebar-apps {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.sidebar ul {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height-sm);
+  padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-md);
   color: var(--color-text-muted);
   font-size: var(--text-sm);
-  font-weight: 550;
   text-decoration: none;
   transition:
     background-color var(--transition),
     color var(--transition);
 }
-.top nav a:hover {
-  background: var(--color-sunken);
+/* Inside the scrolling list an outer ring would be cut off. */
+.sidebar-link:focus-visible {
+  outline-offset: -3px;
+}
+.sidebar-link:hover {
+  background: var(--color-selected);
   color: var(--color-text);
 }
-.top nav a[aria-current="page"] {
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
-  font-weight: 650;
+.sidebar-link[aria-current="page"] {
+  background: var(--color-selected);
+  color: var(--color-text);
+  font-weight: 600;
 }
-.top-end {
+/* The open app is marked with a dot as well, not by colour alone. */
+.sidebar-apps .sidebar-link[aria-current="page"]::after {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
   margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
 }
-.top-end select {
-  width: auto;
-  min-height: var(--control-height-sm);
+.sidebar-link-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sidebar-empty {
+  margin: 0;
   padding: var(--space-1) var(--space-2);
   font-size: var(--text-sm);
-}
-.top-end button {
-  min-height: var(--control-height-sm);
-}
-.who {
   color: var(--color-text-muted);
+}
+.sidebar .sidebar-foot {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.sidebar-user {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  padding: 0 var(--space-2);
+}
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+.sidebar-user-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: var(--leading-tight);
+}
+.sidebar-user-name,
+.sidebar-user-email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sidebar-user-name {
   font-size: var(--text-sm);
+  font-weight: 600;
+}
+.sidebar-user-email {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+.sidebar-signout {
+  grid-column: 1 / -1;
+  justify-content: flex-start;
+  min-height: var(--control-height-sm);
+  margin: 0 calc(-1 * var(--space-2));
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-text-muted);
+}
+.sidebar-backdrop {
+  display: none;
 }
 
 /* --- layout --------------------------------------------------------------- */
@@ -1999,6 +2143,71 @@ fieldset.choice > legend {
   margin: 0;
   max-width: 44rem;
 }
+/* Language and appearance. */
+.appearance-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  align-items: start;
+  gap: var(--space-4);
+}
+fieldset.segmented {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+fieldset.segmented > legend {
+  padding: 0;
+  margin-bottom: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+/* Three radio buttons that look like one switch; arrow keys move between them. */
+.segmented-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  min-height: var(--control-height);
+  padding: 3px;
+  border: 1px solid var(--color-control);
+  border-radius: var(--radius-md);
+  background: var(--color-sunken);
+}
+.segmented-options label {
+  position: relative;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  font-weight: 500;
+  cursor: pointer;
+}
+/* The invisible radio button covers its label, so it takes the clicks itself. */
+.segmented-options input[type="radio"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.segmented-options label:hover {
+  color: var(--color-text);
+}
+.segmented-options label:has(:checked) {
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-control);
+  color: var(--color-text);
+  font-weight: 600;
+}
+.segmented-options label:has(:focus-visible) {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 1px;
+}
 .settings-row {
   display: flex;
   align-items: flex-end;
@@ -2311,6 +2520,63 @@ label.field-label {
   color: var(--color-danger);
 }
 
+/* Phones: the sidebar becomes a menu that slides in over the page (PHONE_WIDTH in App.tsx). */
+@media (max-width: 48rem) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .mobile-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 3rem;
+    padding: var(--space-1) var(--space-3);
+    background: var(--color-sunken);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .mobile-menu {
+    min-height: var(--control-height-sm);
+    padding: var(--space-1) var(--space-2);
+  }
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 20;
+    width: min(18rem, 85vw);
+    border-right: none;
+    box-shadow: var(--shadow-lg);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition:
+      transform var(--transition),
+      visibility var(--transition);
+  }
+  .sidebar[data-open] {
+    transform: none;
+    visibility: visible;
+  }
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 19;
+    min-height: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: var(--color-overlay);
+    cursor: default;
+  }
+  .sidebar-backdrop:hover:not(:disabled) {
+    background: var(--color-overlay);
+  }
+  /* 16px keeps phones from zooming in when the field gets focus. */
+  .sidebar-search input[type="search"] {
+    font-size: var(--text-base);
+  }
+}
+
 /* --- small screens -------------------------------------------------------- */
 @media (max-width: 56rem) {
   .settings-layout {
@@ -2351,19 +2617,6 @@ label.field-label {
 }
 
 @media (max-width: 40rem) {
-  .top {
-    padding: var(--space-2) var(--space-3);
-    gap: var(--space-2) var(--space-3);
-  }
-  /* The navigation gets its own row and can scroll sideways instead of wrapping. */
-  .top nav {
-    order: 3;
-    flex-basis: 100%;
-    overflow-x: auto;
-  }
-  .top nav a {
-    flex: none;
-  }
   .page {
     padding: var(--space-5) var(--space-3) var(--space-6);
   }
