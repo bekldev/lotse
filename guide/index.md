@@ -11,7 +11,7 @@ hero:
       link: /start/introduction
     - theme: alt
       text: Download
-      link: https://github.com/bennet0904/lotse/releases/latest
+      link: https://github.com/bekldev/lotse/releases/latest
 
 features:
   - title: Build from a description

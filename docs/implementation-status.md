@@ -50,5 +50,5 @@ Read this before relying on an adapter.
 
 ## Placeholders still to replace
 
-- Further maintainers in `.github/CODEOWNERS`; every adapter is maintained by @bennet0904 for now.
+- Further maintainers in `.github/CODEOWNERS`; every adapter is maintained by @bekldev for now.
 - Signing secrets for the desktop app (`DESKTOP_CSC_LINK`, `DESKTOP_CSC_KEY_PASSWORD`, `APPLE_*`) and test-account secrets for the nightly live tests.

@@ -2,7 +2,7 @@
 
 ## Updating
 
-New versions are listed on the [releases page](https://github.com/bennet0904/lotse/releases).
+New versions are listed on the [releases page](https://github.com/bekldev/lotse/releases).
 
 **Web app:**
 
@@ -12,15 +12,19 @@ docker compose pull
 docker compose up -d
 ```
 
-Database changes are applied automatically when Lotse starts. Running jobs are interrupted by the restart; start them again afterwards. To stay on a version, set `LOTSE_IMAGE=ghcr.io/bennet0904/lotse:<version>` in `.env`.
+Database changes are applied automatically when Lotse starts. Running jobs are interrupted by the restart; start them again afterwards. To stay on a version, set `LOTSE_IMAGE=ghcr.io/bekldev/lotse:<version>` in `.env`.
 
 Releases are signed. To check an image before you run it, use [cosign](https://docs.sigstore.dev/cosign/system_config/installation/):
 
 ```sh
-cosign verify ghcr.io/bennet0904/lotse:<version> \
-  --certificate-identity-regexp 'https://github.com/bennet0904/lotse/' \
+cosign verify ghcr.io/bekldev/lotse:<version> \
+  --certificate-identity-regexp 'https://github.com/bekldev/lotse/' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
+
+::: info Older images
+Images up to v0.2.0 were published as `ghcr.io/bennet0904/lotse` and signed from the `bennet0904/lotse` repository. To verify one of them, use that image name and `https://github.com/bennet0904/lotse/` in the command above.
+:::
 
 **Desktop app:** download and install the new version over the old one. Your data stays.
 

@@ -4,7 +4,7 @@ The desktop app is the builder for one person. It runs entirely on your computer
 
 ## Install
 
-1. Open the [latest release](https://github.com/bennet0904/lotse/releases/latest) and download the file for your system:
+1. Open the [latest release](https://github.com/bekldev/lotse/releases/latest) and download the file for your system:
 
    | System                              | File                                                                             |
    | ----------------------------------- | -------------------------------------------------------------------------------- |

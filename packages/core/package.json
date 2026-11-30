@@ -5,12 +5,12 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/bennet0904/lotse.git",
+    "url": "git+https://github.com/bekldev/lotse.git",
     "directory": "packages/core"
   },
-  "homepage": "https://github.com/bennet0904/lotse#readme",
+  "homepage": "https://github.com/bekldev/lotse#readme",
   "bugs": {
-    "url": "https://github.com/bennet0904/lotse/issues"
+    "url": "https://github.com/bekldev/lotse/issues"
   },
   "type": "module",
   "main": "./dist/index.js",

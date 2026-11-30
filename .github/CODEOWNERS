@@ -4,37 +4,37 @@
 #
 # New adapters and areas get their own maintainers here as people join.
 
-*                                   @bennet0904
+*                                   @bekldev
 
-/packages/core/                     @bennet0904
-/packages/secrets/                  @bennet0904
-/packages/build/                    @bennet0904
-/packages/cli/                      @bennet0904
-/packages/adapter-testkit/          @bennet0904
-/packages/adapters/                 @bennet0904
+/packages/core/                     @bekldev
+/packages/secrets/                  @bekldev
+/packages/build/                    @bekldev
+/packages/cli/                      @bekldev
+/packages/adapter-testkit/          @bekldev
+/packages/adapters/                 @bekldev
 
-/packages/agent/                    @bennet0904
-/packages/sandbox/                  @bennet0904
-/packages/server/                   @bennet0904
-/packages/stacks/                   @bennet0904
-/packages/ui/                       @bennet0904
-/packages/desktop/                  @bennet0904
+/packages/agent/                    @bekldev
+/packages/sandbox/                  @bekldev
+/packages/server/                   @bekldev
+/packages/stacks/                   @bekldev
+/packages/ui/                       @bekldev
+/packages/desktop/                  @bekldev
 
-/packages/adapter-vercel/           @bennet0904
-/packages/adapter-ssh/              @bennet0904
-/packages/adapter-coolify/          @bennet0904
-/packages/adapter-netlify/          @bennet0904
-/packages/adapter-cloudflare/       @bennet0904
-/packages/adapter-railway/          @bennet0904
-/packages/adapter-fly/              @bennet0904
-/packages/adapter-hetzner/          @bennet0904
-/packages/adapter-dokploy/          @bennet0904
-/packages/adapter-github/           @bennet0904
-/packages/adapter-gitlab/           @bennet0904
-/packages/adapter-forgejo/          @bennet0904
-/packages/adapter-neon/             @bennet0904
-/packages/adapter-supabase/         @bennet0904
+/packages/adapter-vercel/           @bekldev
+/packages/adapter-ssh/              @bekldev
+/packages/adapter-coolify/          @bekldev
+/packages/adapter-netlify/          @bekldev
+/packages/adapter-cloudflare/       @bekldev
+/packages/adapter-railway/          @bekldev
+/packages/adapter-fly/              @bekldev
+/packages/adapter-hetzner/          @bekldev
+/packages/adapter-dokploy/          @bekldev
+/packages/adapter-github/           @bekldev
+/packages/adapter-gitlab/           @bekldev
+/packages/adapter-forgejo/          @bekldev
+/packages/adapter-neon/             @bekldev
+/packages/adapter-supabase/         @bekldev
 
-/SECURITY.md                        @bennet0904
-/.github/                           @bennet0904
-/docs/adr/                          @bennet0904
+/SECURITY.md                        @bekldev
+/.github/                           @bekldev
+/docs/adr/                          @bekldev

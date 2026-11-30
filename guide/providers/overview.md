@@ -20,7 +20,7 @@ Every provider runs apps differently. Lotse knows what each one supports and che
 All of them support custom domains except GitLab Pages and Codeberg Pages, where you set domains in the platform itself.
 
 ::: warning Pre-release
-Publishing to your own server and to Hetzner Cloud is tested against real machines. The other platform connections are built from each provider's documentation and have not yet been tested against the real services. Report problems on [GitHub](https://github.com/bennet0904/lotse/issues).
+Publishing to your own server and to Hetzner Cloud is tested against real machines. The other platform connections are built from each provider's documentation and have not yet been tested against the real services. Report problems on [GitHub](https://github.com/bekldev/lotse/issues).
 :::
 
 ## Databases from elsewhere
