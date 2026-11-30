@@ -1,6 +1,6 @@
 # Publishing an app
 
-Publishing puts an app online at one of your [connected providers](../providers/connecting). In a project, open the **Publish** tab.
+Publishing puts an app online at one of your [connected providers](../providers/connecting). In a project, choose **Publish app** at the top right or open the **Publish** tab.
 
 ## Publish
 

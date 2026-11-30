@@ -1,6 +1,7 @@
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { type ApiError, get, type Job, type Message, type Project as ProjectData, post, useJob, useLoad } from "../api";
-import { Dialog, ErrorNote, Spinner, StatusBadge, timeAgo } from "../components/common";
+import { Dialog, ErrorNote, Icon, Spinner, timeAgo } from "../components/common";
 import { JobActivity } from "../components/JobActivity";
 import { PlanCard } from "../components/PlanCard";
 import { Publish } from "../components/Publish";
@@ -27,6 +28,9 @@ export function ProjectPage({ id }: { id: string }) {
   const [error, setError] = useState<ApiError>();
   const [sending, setSending] = useState(false);
   const [previewKey, setPreviewKey] = useState(0);
+  const [phoneWidth, setPhoneWidth] = useState(false);
+  // Where the preview puts its toolbar: next to the tabs, as long as the preview is shown.
+  const [toolbar, setToolbar] = useState<HTMLDivElement | null>(null);
 
   // Pick up a job that is already running, e.g. after reloading the page.
   const running = project.data?.jobs.find((j) => (j.status === "running" || j.status === "queued") && (j.type === "plan" || j.type === "generate"));
@@ -47,6 +51,12 @@ export function ProjectPage({ id }: { id: string }) {
   useEffect(() => {
     end.current?.scrollIntoView({ block: "nearest" });
   }, [list.length]);
+
+  /** Shows a tab and moves the focus to it, e.g. from the Publish button in the header. */
+  const openTab = (next: Tab) => {
+    setTab(next);
+    document.getElementById(`tab-${next}`)?.focus();
+  };
 
   const send = async (e: FormEvent) => {
     e.preventDefault();
@@ -90,157 +100,198 @@ export function ProjectPage({ id }: { id: string }) {
             : undefined;
 
   return (
-    <div className="workspace">
-      <section className="chat" aria-label={t("chat.title")}>
-        <header className="chat-head">
+    <div className="builder">
+      <header className="builder-head">
+        <div className="builder-title">
           <h1>{p.title}</h1>
-          <StatusBadge status={p.status} label={t(PROJECT_STATUS[p.status])} />
-        </header>
-        <ol className="messages">
-          {list.map((m) => {
-            if (m.meta?.kind === "plan" && m.id === lastPlan?.id && p.status === "planned" && m.meta.plan)
-              return (
-                <li key={m.id}>
-                  <PlanCard
-                    projectId={id}
-                    plan={m.meta.plan}
-                    onStarted={(job) => {
-                      setJobId(job);
-                      project.reload();
-                      messages.reload();
-                    }}
-                  />
-                </li>
-              );
-            return (
-              <ChatMessage
-                key={m.id}
-                message={m}
-                planLabel={m.id === lastPlan?.id && p.status !== "planning" ? t("chat.planApproved") : t("chat.planEarlier")}
-                next={
-                  m.id === list[list.length - 1]?.id && m.meta?.kind === "error"
-                    ? p.stack
-                      ? t("chat.errorNext")
-                      : p.status === "planned"
-                        ? t("chat.errorNextPlan")
-                        : undefined
-                    : undefined
-                }
-                onPublish={() => setTab("publish")}
-              />
-            );
-          })}
-        </ol>
-        {jobId && (stream.running || stream.job?.status === "failed") && (
-          <div className="chat-activity">
-            {/* The conversation shows the error itself; the progress shows where it happened. */}
-            <JobActivity jobId={jobId} stream={stream} runningHint={t("chat.stopHint")} showError={false} />
-          </div>
-        )}
-        <div ref={end} />
-        <form className="composer" onSubmit={send}>
-          <ErrorNote error={error ?? messages.error} />
-          <label htmlFor="message" className="composer-label">
-            {t("chat.inputLabel")}
-          </label>
-          <div className="composer-row">
-            <textarea
-              id="message"
-              className="composer-input"
-              rows={2}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              placeholder={blocked ? undefined : t("chat.placeholder")}
-              aria-describedby="message-hint"
-              disabled={Boolean(blocked) || sending}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) e.currentTarget.form?.requestSubmit();
-              }}
-            />
-            <button type="submit" className="button-primary" disabled={Boolean(blocked) || sending || !text.trim()}>
-              {t("chat.send")}
-            </button>
-          </div>
-          <p id="message-hint" className={`hint composer-hint${blocked ? " composer-blocked" : ""}`}>
-            {blocked ?? t("chat.shortcut")}
-          </p>
-        </form>
-      </section>
-
-      <section className="side" aria-label={t("side.title")}>
-        <div className="tabs" role="tablist" aria-label={t("side.title")}>
-          {TABS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              id={`tab-${item.id}`}
-              aria-selected={tab === item.id}
-              aria-controls={`panel-${item.id}`}
-              tabIndex={tab === item.id ? 0 : -1}
-              className="tab"
-              // The bold label of the selected tab is reserved in every tab, so switching does not shift the row.
-              data-label={t(item.label)}
-              onClick={() => setTab(item.id)}
-              onKeyDown={(e) => {
-                const i = TABS.findIndex((x) => x.id === tab);
-                const next =
-                  e.key === "ArrowRight"
-                    ? TABS[(i + 1) % TABS.length]
-                    : e.key === "ArrowLeft"
-                      ? TABS[(i + TABS.length - 1) % TABS.length]
-                      : e.key === "Home"
-                        ? TABS[0]
-                        : e.key === "End"
-                          ? TABS[TABS.length - 1]
-                          : undefined;
-                if (next) {
-                  e.preventDefault();
-                  setTab(next.id);
-                  document.getElementById(`tab-${next.id}`)?.focus();
-                }
-              }}
-            >
-              {t(item.label)}
-            </button>
-          ))}
-        </div>
-        <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="panel">
-          {tab === "preview" && <Preview project={p} built={list.some((m) => m.meta?.kind === "result")} reloadKey={previewKey} />}
-          {tab === "files" && <Files projectId={id} reloadKey={previewKey} />}
-          {tab === "versions" && (
-            <Versions
-              project={p}
-              projectId={id}
-              onChanged={() => project.reload()}
-              onRestored={() => {
-                messages.reload();
-                setPreviewKey((n) => n + 1);
-              }}
-            />
+          {p.stack && (
+            <span className="chip">
+              <span className="sr-only">{t("plan.stack")}: </span>
+              {p.stack}
+            </span>
           )}
-          {tab === "publish" &&
-            (p.stack && p.status !== "planned" ? (
-              <Publish
-                project={p}
-                onChanged={() => {
-                  project.reload();
-                  messages.reload();
+          <span className={`builder-status builder-status-${p.status}`}>{t(PROJECT_STATUS[p.status])}</span>
+        </div>
+        <button type="button" className="button-primary builder-publish" onClick={() => openTab("publish")}>
+          {t("project.publish")}
+        </button>
+      </header>
+
+      <div className="workspace">
+        <section className="chat" aria-label={t("chat.title")}>
+          <div className="chat-scroll">
+            <ol className="messages">
+              {list.map((m) => {
+                if (m.meta?.kind === "plan" && m.id === lastPlan?.id && p.status === "planned" && m.meta.plan)
+                  return (
+                    <li key={m.id} className="msg msg-assistant">
+                      <PlanCard
+                        projectId={id}
+                        plan={m.meta.plan}
+                        onStarted={(job) => {
+                          setJobId(job);
+                          project.reload();
+                          messages.reload();
+                        }}
+                      />
+                    </li>
+                  );
+                return (
+                  <ChatMessage
+                    key={m.id}
+                    message={m}
+                    planLabel={m.id === lastPlan?.id && p.status !== "planning" ? t("chat.planApproved") : t("chat.planEarlier")}
+                    next={
+                      m.id === list[list.length - 1]?.id && m.meta?.kind === "error"
+                        ? p.stack
+                          ? t("chat.errorNext")
+                          : p.status === "planned"
+                            ? t("chat.errorNextPlan")
+                            : undefined
+                        : undefined
+                    }
+                    onPublish={() => openTab("publish")}
+                  />
+                );
+              })}
+            </ol>
+            {jobId && (stream.running || stream.job?.status === "failed") && (
+              <div className="chat-activity">
+                {/* The conversation shows the error itself; the progress shows where it happened. */}
+                <JobActivity jobId={jobId} stream={stream} runningHint={t("chat.stopHint")} showError={false} />
+              </div>
+            )}
+            <div ref={end} />
+          </div>
+          <form className="composer" onSubmit={send}>
+            <ErrorNote error={error ?? messages.error} />
+            <label htmlFor="message" className="composer-label">
+              {t("chat.inputLabel")}
+            </label>
+            <div className={`composer-box${blocked ? " composer-box-blocked" : ""}`}>
+              <textarea
+                id="message"
+                className="composer-input"
+                rows={2}
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder={blocked ? undefined : t("chat.placeholder")}
+                aria-describedby="message-hint"
+                disabled={Boolean(blocked) || sending}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) e.currentTarget.form?.requestSubmit();
                 }}
               />
-            ) : (
-              <PanelState>
-                <p className="hint">{t("publish.notYet")}</p>
-              </PanelState>
-            ))}
-          {tab === "usage" && <Usage projectId={id} reloadKey={previewKey} />}
-        </div>
-      </section>
+              <div className="composer-foot">
+                <p id="message-hint" className={`composer-hint${blocked ? " composer-blocked" : ""}`}>
+                  {blocked ?? t("chat.shortcut")}
+                </p>
+                <button type="submit" className="button-primary button-sm" disabled={Boolean(blocked) || sending || !text.trim()}>
+                  {t("chat.send")}
+                </button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <section className="side" aria-label={t("side.title")}>
+          <div className="side-head">
+            <div className="tabs" role="tablist" aria-label={t("side.title")}>
+              {TABS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  id={`tab-${item.id}`}
+                  aria-selected={tab === item.id}
+                  aria-controls={`panel-${item.id}`}
+                  tabIndex={tab === item.id ? 0 : -1}
+                  className="tab"
+                  // The bold label of the selected tab is reserved in every tab, so switching does not shift the row.
+                  data-label={t(item.label)}
+                  onClick={() => setTab(item.id)}
+                  onKeyDown={(e) => {
+                    const i = TABS.findIndex((x) => x.id === tab);
+                    const next =
+                      e.key === "ArrowRight"
+                        ? TABS[(i + 1) % TABS.length]
+                        : e.key === "ArrowLeft"
+                          ? TABS[(i + TABS.length - 1) % TABS.length]
+                          : e.key === "Home"
+                            ? TABS[0]
+                            : e.key === "End"
+                              ? TABS[TABS.length - 1]
+                              : undefined;
+                    if (next) {
+                      e.preventDefault();
+                      openTab(next.id);
+                    }
+                  }}
+                >
+                  {t(item.label)}
+                </button>
+              ))}
+            </div>
+            <div ref={setToolbar} className="side-tools" />
+          </div>
+          <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="panel">
+            {tab === "preview" && (
+              <Preview
+                project={p}
+                built={list.some((m) => m.meta?.kind === "result")}
+                reloadKey={previewKey}
+                toolbar={toolbar}
+                phoneWidth={phoneWidth}
+                onPhoneWidth={setPhoneWidth}
+              />
+            )}
+            {tab === "files" && <Files projectId={id} reloadKey={previewKey} />}
+            {tab === "versions" && (
+              <Versions
+                project={p}
+                projectId={id}
+                onChanged={() => project.reload()}
+                onRestored={() => {
+                  messages.reload();
+                  setPreviewKey((n) => n + 1);
+                }}
+              />
+            )}
+            {tab === "publish" &&
+              (p.stack && p.status !== "planned" ? (
+                <Publish
+                  project={p}
+                  onChanged={() => {
+                    project.reload();
+                    messages.reload();
+                  }}
+                />
+              ) : (
+                <PanelState>
+                  <p className="hint">{t("publish.notYet")}</p>
+                </PanelState>
+              ))}
+            {tab === "usage" && <Usage projectId={id} reloadKey={previewKey} />}
+          </div>
+        </section>
+      </div>
     </div>
   );
 }
 
-/** One entry of the conversation: the user, Lotse or a system note, each with its own look. */
+/** The time of a message: only the clock for today, with the date for older ones. */
+function MessageTime({ at }: { at: number }) {
+  const { locale } = useI18n();
+  const date = new Date(at);
+  const today = date.toDateString() === new Date().toDateString();
+  return (
+    <time className="msg-time" dateTime={date.toISOString()} title={date.toLocaleString(locale)}>
+      {date.toLocaleString(locale, today ? { hour: "2-digit", minute: "2-digit" } : { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+    </time>
+  );
+}
+
+/** One entry of the conversation: the user's on the right with the time, Lotse's with a label, system notes as small lines. */
 function ChatMessage({ message: m, planLabel, next, onPublish }: { message: Message; planLabel: string; next?: string; onPublish: () => void }) {
   const { t } = useI18n();
   if (m.role === "system")
@@ -263,42 +314,56 @@ function ChatMessage({ message: m, planLabel, next, onPublish }: { message: Mess
   const kind = m.meta?.kind;
   return (
     <li className={`msg ${user ? "msg-user" : "msg-assistant"}${kind === "error" ? " msg-error" : ""}${kind === "stopped" ? " msg-stopped" : ""}`}>
-      {kind !== "stopped" && <p className="msg-author">{user ? (kind === "plan-feedback" ? t("chat.youPlan") : t("chat.you")) : "Lotse"}</p>}
-      <p className="pre">{m.content}</p>
-      {m.meta?.verified === false && <p className="note note-warn">{t("chat.unverified")}</p>}
-      {next && <p className="msg-next">{next}</p>}
-      {m.meta?.changedFiles && m.meta.changedFiles.length > 0 && (
-        <details className="msg-files">
-          <summary className="msg-files-summary">{t("chat.changed", { count: m.meta.changedFiles.length })}</summary>
-          <ul>
-            {m.meta.changedFiles.map((f) => (
-              <li key={f}>
-                <code>{f}</code>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
-      {m.meta?.proposals?.map((proposal) => (
-        <div key={proposal.summary} className="note msg-proposal">
-          <p>
-            <strong>{t("activity.proposal")}:</strong> {proposal.summary}
-          </p>
-          {/* The model can only propose critical actions; carrying them out is the user's decision. */}
-          {proposal.action === "deploy" && (
-            <button type="button" onClick={onPublish}>
-              {t("chat.openPublish")}
-            </button>
-          )}
-        </div>
-      ))}
-      {m.meta?.url && (
-        <p>
-          <a href={m.meta.url} target="_blank" rel="noreferrer">
-            {m.meta.url}
-          </a>
+      {kind === "stopped" ? null : user ? (
+        kind === "plan-feedback" ? (
+          <p className="msg-author">{t("chat.youPlan")}</p>
+        ) : (
+          <span className="sr-only">{t("chat.you")}: </span>
+        )
+      ) : (
+        <p className="msg-author">
+          <span>Lotse</span>
+          <MessageTime at={m.createdAt} />
         </p>
       )}
+      <div className="msg-body">
+        <p className="pre">{m.content}</p>
+        {m.meta?.verified === false && <p className="note note-warn">{t("chat.unverified")}</p>}
+        {next && <p className="msg-next">{next}</p>}
+        {m.meta?.changedFiles && m.meta.changedFiles.length > 0 && (
+          <details className="msg-files">
+            <summary className="msg-files-summary">{t("chat.changed", { count: m.meta.changedFiles.length })}</summary>
+            <ul>
+              {m.meta.changedFiles.map((f) => (
+                <li key={f} className="msg-file">
+                  {f}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+        {m.meta?.proposals?.map((proposal) => (
+          <div key={proposal.summary} className="note msg-proposal">
+            <p>
+              <strong>{t("activity.proposal")}:</strong> {proposal.summary}
+            </p>
+            {/* The model can only propose critical actions; carrying them out is the user's decision. */}
+            {proposal.action === "deploy" && (
+              <button type="button" className="button-sm" onClick={onPublish}>
+                {t("chat.openPublish")}
+              </button>
+            )}
+          </div>
+        ))}
+        {m.meta?.url && (
+          <p>
+            <a href={m.meta.url} target="_blank" rel="noreferrer">
+              {m.meta.url}
+            </a>
+          </p>
+        )}
+      </div>
+      {user && kind !== "stopped" && <MessageTime at={m.createdAt} />}
     </li>
   );
 }
@@ -308,7 +373,46 @@ function PanelState({ children }: { children: ReactNode }) {
   return <div className="panel-state">{children}</div>;
 }
 
-function Preview({ project, built, reloadKey }: { project: ProjectData; built: boolean; reloadKey: number }) {
+const ReloadIcon = () => (
+  <Icon>
+    <path d="M19 12a7 7 0 1 1-2.05-4.95" />
+    <path d="M19 4.5V8h-3.5" />
+  </Icon>
+);
+const ExternalIcon = () => (
+  <Icon>
+    <path d="M14 5h5v5M19 5l-8 8" />
+    <path d="M17 13.5V18a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4.5" />
+  </Icon>
+);
+const DesktopIcon = () => (
+  <Icon>
+    <rect x="3.5" y="5" width="17" height="11" rx="1.5" />
+    <path d="M9 19.5h6M12 16v3.5" />
+  </Icon>
+);
+const PhoneIcon = () => (
+  <Icon>
+    <rect x="7" y="3.5" width="10" height="17" rx="2" />
+    <path d="M11 17.5h2" />
+  </Icon>
+);
+
+function Preview({
+  project,
+  built,
+  reloadKey,
+  toolbar,
+  phoneWidth,
+  onPhoneWidth,
+}: {
+  project: ProjectData;
+  built: boolean;
+  reloadKey: number;
+  toolbar: HTMLElement | null;
+  phoneWidth: boolean;
+  onPhoneWidth: (phone: boolean) => void;
+}) {
   const { t } = useI18n();
   const [frame, setFrame] = useState(0);
   // While the first version is being built there is nothing to show yet; later changes appear live.
@@ -349,27 +453,45 @@ function Preview({ project, built, reloadKey }: { project: ProjectData; built: b
         <p className="hint">{t("preview.startingHint")}</p>
       </PanelState>
     );
+  const url = preview.data.url;
   return (
-    <div className="preview">
-      <div className="preview-bar">
-        <span className="preview-url" title={preview.data.url}>
-          {preview.data.url}
-        </span>
-        <div className="preview-actions">
-          <button type="button" className="button-sm" onClick={() => setFrame((n) => n + 1)}>
-            <span aria-hidden="true">↻</span>
-            {t("preview.reload")}
-          </button>
-          <a className="button button-sm" href={preview.data.url} target="_blank" rel="noreferrer">
-            <span aria-hidden="true">↗</span>
-            {t("preview.open")}
-          </a>
-        </div>
-      </div>
+    <div className={`preview${phoneWidth ? " preview-phone" : ""}`}>
+      {/* The toolbar sits next to the tabs, as in a browser's address bar; it belongs to the preview. */}
+      {toolbar &&
+        createPortal(
+          // biome-ignore lint/a11y/useSemanticElements: a group of related controls, not a form section
+          <div className="preview-bar" role="group" aria-label={t("preview.tools")}>
+            <span className="preview-url" title={url}>
+              {url}
+            </span>
+            <button
+              type="button"
+              className="button-sm button-icon"
+              onClick={() => setFrame((n) => n + 1)}
+              aria-label={t("preview.reload")}
+              title={t("preview.reload")}
+            >
+              <ReloadIcon />
+            </button>
+            <a className="button button-sm button-icon" href={url} target="_blank" rel="noreferrer" aria-label={t("preview.open")} title={t("preview.open")}>
+              <ExternalIcon />
+            </a>
+            {/* biome-ignore lint/a11y/useSemanticElements: two toggle buttons that work as one switch */}
+            <div className="preview-width" role="group" aria-label={t("preview.width")}>
+              <button type="button" aria-pressed={!phoneWidth} onClick={() => onPhoneWidth(false)} aria-label={t("preview.full")} title={t("preview.full")}>
+                <DesktopIcon />
+              </button>
+              <button type="button" aria-pressed={phoneWidth} onClick={() => onPhoneWidth(true)} aria-label={t("preview.phone")} title={t("preview.phone")}>
+                <PhoneIcon />
+              </button>
+            </div>
+          </div>,
+          toolbar,
+        )}
       {/* The app runs at its own address, isolated from the builder's origin. */}
       <iframe
         key={`${reloadKey}-${frame}`}
-        src={preview.data.url}
+        src={url}
         title={t("preview.frameTitle", { app: project.title })}
         sandbox="allow-scripts allow-forms allow-same-origin allow-popups allow-modals"
       />

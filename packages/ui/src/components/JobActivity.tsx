@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { type ApiError, type JobStream, post } from "../api";
-import { type MessageKey, useT } from "../i18n";
-import { ErrorNote, Spinner } from "./common";
+import { type MessageKey, useI18n, type useT } from "../i18n";
+import { ErrorNote, Icon, Spinner } from "./common";
 
 interface AgentEvent {
   type: string;
@@ -47,6 +47,9 @@ interface Step {
   state: StepState;
   /** The latest thing that happened in this step, e.g. a file being written. */
   now?: string;
+  /** When the step started and ended, from the times of the job's events. */
+  startedAt: number;
+  endedAt?: number;
 }
 
 /**
@@ -56,36 +59,44 @@ interface Step {
 function toSteps(events: JobStream["events"], job: JobStream["job"], t: ReturnType<typeof useT>): Step[] {
   const steps: Step[] = [];
   const current = () => steps.findLast((s) => s.state === "running");
-  const start = (key: number, phase: string, label: string) => {
+  const start = (key: number, phase: string, label: string, at: number) => {
     const open = current();
-    if (open) open.state = "done";
-    steps.push({ key, phase, label, state: "running" });
+    if (open) {
+      open.state = "done";
+      open.endedAt = at;
+    }
+    steps.push({ key, phase, label, state: "running", startedAt: at });
   };
   for (const e of events) {
-    if (e.data.kind === "status") start(e.seq, "status", String(e.data.message));
+    if (e.data.kind === "status") start(e.seq, "status", String(e.data.message), e.at);
     else if (e.data.kind === "log") {
       const open = current();
       if (open) open.now = String(e.data.line);
     } else if (e.data.kind === "agent") {
       const a = e.data.event as AgentEvent;
-      if (a.type === "phase" && a.phase && a.phase !== "done") start(e.seq, a.phase, t(PHASES[a.phase] ?? "activity.working"));
+      if (a.type === "phase" && a.phase && a.phase !== "done") start(e.seq, a.phase, t(PHASES[a.phase] ?? "activity.working"), e.at);
       else if (a.type === "tool" && a.activity) {
         const open = current();
         if (open) open.now = a.activity.summary;
       } else if (a.type === "check" && !a.ok) {
         const open = current();
-        if (open) open.state = "failed";
+        if (open) {
+          open.state = "failed";
+          open.endedAt = e.at;
+        }
       }
     } else if (e.data.kind === "deploy") {
       const d = e.data.event as DeployEvent;
       if (d.type === "status") {
         // In a deployment, "verify" is the health check of the new version.
         const label = t(d.phase === "verify" ? "activity.health" : (PHASES[d.phase] ?? "activity.working"));
-        if (d.state === "started") start(e.seq, d.phase, label);
+        if (d.state === "started") start(e.seq, d.phase, label, e.at);
         else if (d.state === "succeeded" || d.state === "failed") {
           const step = steps.findLast((s) => s.phase === d.phase && s.state === "running");
-          if (step) step.state = d.state === "succeeded" ? "done" : "failed";
-          else steps.push({ key: e.seq, phase: d.phase, label, state: d.state === "succeeded" ? "done" : "failed" });
+          if (step) {
+            step.state = d.state === "succeeded" ? "done" : "failed";
+            step.endedAt = e.at;
+          } else steps.push({ key: e.seq, phase: d.phase, label, state: d.state === "succeeded" ? "done" : "failed", startedAt: e.at });
         }
       } else if (d.type === "progress" || d.type === "log") {
         const open = current();
@@ -93,15 +104,37 @@ function toSteps(events: JobStream["events"], job: JobStream["job"], t: ReturnTy
       }
     }
   }
-  // When the job has ended, nothing is running any more.
+  // When the job has ended, nothing is running any more; its last event marks the end.
   if (job)
     for (const s of steps)
       if (s.state === "running") {
         s.state = job.status === "succeeded" ? "done" : job.status === "cancelled" ? "stopped" : "failed";
         s.now = undefined;
+        if (s.state !== "stopped") s.endedAt = events.at(-1)?.at;
       }
   for (const s of steps) if (s.state !== "running") s.now = undefined;
   return steps;
+}
+
+/** How long a step took, short and in the user's language, e.g. "4.2s" or "1m 5s". */
+function duration(ms: number, locale: string): string {
+  const unit = (unit: string, value: number, digits = 0) =>
+    new Intl.NumberFormat(locale, { style: "unit", unit, unitDisplay: "narrow", maximumFractionDigits: digits }).format(value);
+  const seconds = Math.max(ms, 0) / 1000;
+  if (seconds < 60) return unit("second", seconds, seconds < 10 ? 1 : 0);
+  const rest = Math.floor(seconds % 60);
+  return rest ? `${unit("minute", Math.floor(seconds / 60))} ${unit("second", rest)}` : unit("minute", Math.floor(seconds / 60));
+}
+
+/** The mark in front of a step: a check, a cross, a dash for stopped, or a spinner. */
+function StepMark({ state }: { state: StepState }) {
+  if (state === "running") return <span className="spinner-dot" />;
+  return (
+    <Icon>
+      <circle cx="12" cy="12" r="8.5" />
+      {state === "done" ? <path d="m8.5 12.2 2.4 2.4 4.6-4.8" /> : state === "failed" ? <path d="m9.5 9.5 5 5M14.5 9.5l-5 5" /> : <path d="M8.5 12h7" />}
+    </Icon>
+  );
 }
 
 const STEP_STATE: Record<StepState, MessageKey> = {
@@ -131,7 +164,7 @@ export function JobActivity({
   failedHint?: string;
   showError?: boolean;
 }) {
-  const t = useT();
+  const { t, locale } = useI18n();
   const end = useRef<HTMLDivElement>(null);
   const [stopping, setStopping] = useState(false);
   const [stopError, setStopError] = useState<ApiError>();
@@ -294,15 +327,16 @@ export function JobActivity({
           {steps.map((s) => (
             <li key={s.key} className={`activity-step activity-step-${s.state}`}>
               <span className="activity-step-mark" aria-hidden="true">
-                {s.state === "running" ? <span className="spinner-dot" /> : s.state === "done" ? "✓" : s.state === "stopped" ? "–" : "✗"}
+                <StepMark state={s.state} />
               </span>
               <span className="activity-step-text">
-                <span>
+                <span className="activity-step-label">
                   {s.label}
                   <span className="sr-only"> · {t(STEP_STATE[s.state])}</span>
                 </span>
                 {s.now && <span className="activity-now">{s.now}</span>}
               </span>
+              {s.endedAt !== undefined && <span className="activity-step-time">{duration(s.endedAt - s.startedAt, locale)}</span>}
             </li>
           ))}
         </ol>

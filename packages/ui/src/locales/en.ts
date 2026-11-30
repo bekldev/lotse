@@ -54,6 +54,8 @@ export const en = {
   "projects.col.changed": "Last change",
   "projects.col.action": "Action",
 
+  "project.publish": "Publish app",
+
   "chat.title": "Conversation",
   "chat.you": "You",
   "chat.system": "Note",
@@ -131,6 +133,10 @@ export const en = {
   "preview.reload": "Reload",
   "preview.open": "Open in new tab",
   "preview.frameTitle": "Preview of {app}",
+  "preview.tools": "Preview tools",
+  "preview.width": "Preview width",
+  "preview.full": "Full width",
+  "preview.phone": "Phone width (390 px)",
 
   "files.list": "Files of the project",
   "files.empty": "No files yet.",

@@ -19,6 +19,8 @@ The start page, **Your apps**, shows every app as a row of a table: its name wit
 
 ## 2. Review the plan
 
+The app's page opens. At the top are its name, its stack (once it is chosen), its status and **Publish app**. The conversation fills the left side, with the message box at its bottom; the right side shows the app in the tabs **Preview**, **Files**, **Versions**, **Publish** and **Usage**. Your messages appear on the right with their time, Lotse's answers on the left under _Lotse_.
+
 After a few seconds the conversation shows the **Plan**:
 
 | Part       | Meaning                                                                                         |
@@ -33,7 +35,7 @@ Nothing has been built yet. You can adjust the title and the technology directly
 
 ## 3. Watch it being built
 
-**Progress** shows what happens, one step per line: a check mark for finished steps, a spinner and the current activity for the running one, and a cross for a step that failed. **Show all details** opens the full log. The steps are:
+**Progress** in the conversation shows what happens as a checklist, one step per line: a check mark and the time it took for finished steps, a spinner and the current activity for the running one, a cross for a step that failed and a dash for a stopped one. **Show all details** opens the full log. The steps are:
 
 1. **Writing the app** — the model creates and edits files. It works inside your project's sandbox and can run commands there, e.g. to install packages.
 2. **Building and starting the app** — Lotse installs dependencies, runs the stack's checks (such as the TypeScript compiler) and starts the app.
@@ -46,7 +48,9 @@ When it is done, the model summarizes what it built. If errors remain after the 
 
 ## 4. Try the preview
 
-The **Preview** tab shows the running app. It is a real server in the sandbox, not a picture: you can click through it, fill in forms and see the results. **Open in new tab** shows it in its own browser tab; **Reload** reloads it. While the first version is still being built, the tab says so and the preview appears by itself once the app runs.
+The **Preview** tab shows the running app. It is a real server in the sandbox, not a picture: you can click through it, fill in forms and see the results. Next to the tabs are the preview's address and its buttons: **Reload** reloads it, **Open in new tab** shows it in its own browser tab, and the switch between **Full width** and **Phone width (390 px)** shows how the app looks on a phone. While the first version is still being built, the tab says so and the preview appears by itself once the app runs.
+
+On a phone, the page shows the conversation first and the tabs below it; the message box stays at the bottom of the screen while you scroll through the conversation.
 
 Previews stay running while you work. After 30 minutes without use, the sandbox pauses to save resources and resumes the next time you open the project.
 

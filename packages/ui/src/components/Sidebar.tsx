@@ -1,17 +1,10 @@
-import { type KeyboardEvent, type ReactNode, type RefObject, useState } from "react";
+import { type KeyboardEvent, type RefObject, useState } from "react";
 import { get, type Project, post, type User, useLoad } from "../api";
 import { useI18n } from "../i18n";
 import logo from "../logo.svg";
 import { Link } from "../router";
+import { Icon } from "./common";
 
-/** Line icons in the text colour; decorative, so screen readers skip them. */
-function Icon({ children }: { children: ReactNode }) {
-  return (
-    <svg className="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
-      {children}
-    </svg>
-  );
-}
 export const PlusIcon = () => (
   <Icon>
     <path d="M12 5v14M5 12h14" />
