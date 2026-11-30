@@ -47,7 +47,16 @@ export const de: Record<keyof typeof en, string> = {
   "projects.empty.text":
     "Beschreibe deine erste App und wähle „App planen“. Lotse zeigt dir zuerst einen Plan; gebaut wird erst, wenn du „Jetzt bauen“ wählst.",
   "projects.empty.action": "Neue App starten",
-  "projects.changed": "Geändert {when}",
+  "projects.table": "Liste der Apps",
+  "projects.notPublished": "Nicht veröffentlicht",
+  "projects.unset": "Nicht festgelegt",
+  "projects.open": "Öffnen",
+  "projects.col.name": "Name",
+  "projects.col.stack": "Stack",
+  "projects.col.target": "Veröffentlichungsziel",
+  "projects.col.status": "Status",
+  "projects.col.changed": "Letzte Änderung",
+  "projects.col.action": "Aktion",
 
   "chat.title": "Unterhaltung",
   "chat.you": "Du",

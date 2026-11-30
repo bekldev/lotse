@@ -1026,77 +1026,6 @@ details.prompt-options > summary {
   margin-top: 0;
 }
 
-.app-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  overflow: hidden;
-}
-.app-row {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-4);
-  padding: var(--space-3) var(--space-5);
-  border-bottom: 1px solid var(--color-border);
-  border-left: 4px solid transparent;
-  transition: background-color var(--transition);
-}
-.app-row:last-child {
-  border-bottom: none;
-}
-.app-row:hover {
-  background: var(--color-sunken);
-}
-.app-row-failed {
-  border-left-color: var(--color-danger);
-}
-.app-row-busy {
-  border-left-color: var(--color-warn);
-}
-.app-title {
-  min-width: 0;
-  font-weight: 650;
-  color: var(--color-text);
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-/* The whole row is the link's click area. */
-.app-title::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-.app-title:hover {
-  text-decoration: underline;
-}
-/* The focus ring goes around the whole row, too. */
-.app-title:focus-visible {
-  outline: none;
-}
-.app-title:focus-visible::after {
-  outline: 3px solid var(--color-focus);
-  outline-offset: -3px;
-}
-.app-meta {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-3);
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-}
-.app-stack {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-}
-
 .empty {
   padding: var(--space-6) var(--space-5);
   text-align: center;
@@ -2521,6 +2450,111 @@ label.field-label {
 }
 
 /* Phones: the sidebar becomes a menu that slides in over the page (PHONE_WIDTH in App.tsx). */
+/* --- list of apps -------------------------------------------------------- */
+/* A table, one row per app, wider than the narrow start column. */
+.projects-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+.projects-head h1 {
+  margin: 0;
+}
+.app-table {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+.app-table:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.app-table table th,
+.app-table table td {
+  padding: var(--space-3) var(--space-4);
+}
+.app-table thead th {
+  background: var(--color-sunken);
+  text-transform: none;
+  letter-spacing: 0;
+  border-bottom-color: var(--color-border);
+}
+.app-table tbody tr:last-child > * {
+  border-bottom: none;
+}
+.app-table tbody th {
+  font-weight: 400;
+}
+.app-row {
+  position: relative;
+  transition: background-color var(--transition);
+}
+/* Rows that need a look are marked at the left edge, as in the list before. */
+.app-row > :first-child {
+  box-shadow: inset 4px 0 0 transparent;
+}
+.app-row-failed > :first-child {
+  box-shadow: inset 4px 0 0 var(--color-danger);
+}
+.app-row-busy > :first-child {
+  box-shadow: inset 4px 0 0 var(--color-warn);
+}
+.app-title {
+  display: block;
+  font-weight: 650;
+  color: var(--color-text);
+  text-decoration: none;
+}
+/* The whole row is the link's click area. */
+.app-title::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.app-title:hover {
+  text-decoration: underline;
+}
+/* The focus ring goes around the whole row, too. */
+.app-title:focus-visible {
+  outline: none;
+}
+.app-title:focus-visible::after {
+  outline: 3px solid var(--color-focus);
+  outline-offset: -3px;
+}
+.app-address,
+.app-stack,
+.app-time {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+.app-address {
+  display: block;
+  color: var(--color-text-muted);
+}
+.app-time,
+.app-unset {
+  color: var(--color-text-muted);
+}
+.app-unset {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+}
+/* The action sits above the row's click area, so it stays its own target. */
+.app-table .app-action {
+  position: relative;
+  z-index: 1;
+  text-align: right;
+}
+.button-small {
+  min-height: 2rem;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-xs);
+}
+
 @media (max-width: 48rem) {
   .shell {
     grid-template-columns: minmax(0, 1fr);
@@ -2652,11 +2686,6 @@ label.field-label {
   .prompt-foot > button {
     flex: 1 1 100%;
   }
-  .app-row {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: var(--space-3) var(--space-4);
-  }
   .list-row {
     padding: var(--space-3) var(--space-4);
   }
@@ -2751,6 +2780,14 @@ label.field-label {
   .table-wrap .usage-model {
     white-space: normal;
     overflow-wrap: anywhere;
+  }
+  /* The list of apps keeps its headings on one line and scrolls sideways instead. */
+  .app-table table th,
+  .app-table table td {
+    padding: var(--space-2) var(--space-3);
+  }
+  .app-table thead th {
+    white-space: nowrap;
   }
   .version > .actions {
     flex-direction: column;

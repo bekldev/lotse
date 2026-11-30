@@ -148,7 +148,7 @@ describe.skipIf(!playwright || !docker)("builder UI", () => {
 
   it("publishes with one click after the first deployment was approved", async () => {
     await ui.getByRole("link", { name: "View all" }).click();
-    await ui.getByRole("main").getByRole("link", { name: "Todo List" }).click();
+    await ui.getByRole("main").getByRole("link", { name: "Todo List", exact: true }).click();
     await ui.getByRole("tab", { name: "Publish" }).click();
     await ui.getByRole("button", { name: "Check what will happen" }).click();
     await ui.getByText("First deployment to Fake Cloud").waitFor();
@@ -220,6 +220,20 @@ describe.skipIf(!playwright || !docker)("builder UI", () => {
     expect(await ui.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     await shot("11-phone-project");
 
+    // The list of apps scrolls sideways inside its own region, which the keyboard reaches.
+    await menu.click();
+    await ui.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "View all" }).click();
+    const table = ui.getByRole("region", { name: "List of apps" });
+    const row = table.getByRole("row", { name: /Todo List/ });
+    await row.getByText(`${baseUrl.replace(/^https?:\/\//, "")}/?app=todo-list`).waitFor();
+    await row.getByText("Fake Cloud").waitFor();
+    await row.getByText("Ready").waitFor();
+    expect(await table.getAttribute("tabindex")).toBe("0");
+    expect(await ui.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await shot("12-phone-apps");
+    await row.getByRole("link", { name: /^Open\s+Todo List$/ }).click();
+    await ui.getByRole("heading", { name: "Todo List", level: 1 }).waitFor();
+
     await ui.setViewportSize({ width: 1360, height: 860 });
     await ui.getByRole("link", { name: "Settings" }).click();
     await ui.getByRole("heading", { name: "Language and appearance" }).waitFor();
@@ -242,7 +256,7 @@ describe.skipIf(!playwright || !docker)("builder UI", () => {
     expect(await ui.evaluate(() => document.documentElement.lang)).toBe("de");
     await ui.getByRole("link", { name: "Einstellungen" }).click();
     await ui.getByText("Keine. Es wird nichts an das Projekt oder andere gesendet.").waitFor();
-    await shot("12-settings-de");
+    await shot("13-settings-de");
   });
 
   async function expectText(text: string) {
