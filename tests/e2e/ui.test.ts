@@ -79,7 +79,17 @@ describe.skipIf(!playwright || !docker)("builder UI", () => {
     await shot(`after-${++n}`);
   });
 
-  it("starts with the prompt and is operable by keyboard", async () => {
+  it("starts with an empty list that leads to a new app", async () => {
+    await ui.getByRole("heading", { name: "Your apps", level: 1 }).waitFor();
+    await ui.getByRole("heading", { name: "No apps yet" }).waitFor();
+    await ui.getByRole("main").getByRole("link", { name: "Start a new app" }).click();
+    await ui.getByRole("heading", { name: "What do you want to build?" }).waitFor();
+    expect(await ui.evaluate(() => location.pathname)).toBe("/new");
+    expect(await ui.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "New app" }).getAttribute("aria-current")).toBe("page");
+  });
+
+  it("starts a new app at /new and is operable by keyboard", async () => {
+    await ui.goto(new URL("/new", ui.url()).href);
     await ui.getByRole("heading", { name: "What do you want to build?" }).waitFor();
     expect(await ui.evaluate(() => document.documentElement.lang)).toBe("en");
     // The first Tab stop is the skip link.

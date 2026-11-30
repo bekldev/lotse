@@ -2,7 +2,7 @@
 
 This page walks through building an app from a description to a running preview. It works the same in the desktop app and the web app.
 
-**Before you start:** a [container runtime](../start/desktop#a-container-runtime) must be running, and a [language model](./models) must be set up. If either is missing, the start page tells you.
+**Before you start:** a [container runtime](../start/desktop#a-container-runtime) must be running, and a [language model](./models) must be set up. If either is missing, the start page and the **New app** page tell you.
 
 ## 1. Describe the app
 
@@ -15,7 +15,7 @@ Choose **New app** at the top of the sidebar and write what the app should do un
 
 You do not need to name a technology. Under **Options** you can choose a different [language model](./models) for this app. Choose **Plan the app**.
 
-Below the description, **Your apps** lists every app with its status and when it last changed; the sidebar lists them too, so you can switch between apps from any page. Apps that failed or that are being planned or built are marked at the left edge, so you can spot them quickly.
+The start page, **Your apps**, lists every app with its status and when it last changed; **View all** in the sidebar or the Lotse logo opens it. The sidebar lists the apps too, so you can switch between apps from any page. As long as there are no apps, the start page has a **Start a new app** button that opens the same page as **New app**. Apps that failed or that are being planned or built are marked at the left edge, so you can spot them quickly.
 
 ## 2. Review the plan
 

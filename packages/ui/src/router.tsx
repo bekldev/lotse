@@ -1,6 +1,6 @@
 import { type MouseEvent, type ReactNode, useEffect, useState } from "react";
 
-/** A very small router on the History API; the app has four screens. */
+/** A very small router on the History API; the app has five screens. */
 export function usePath(): string {
   const [path, setPath] = useState(location.pathname + location.search);
   useEffect(() => {

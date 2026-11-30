@@ -965,7 +965,7 @@ tbody tr:hover {
 }
 
 /* --- start page ----------------------------------------------------------- */
-/* One narrow column: the prompt first, the list of apps below it. */
+/* One narrow column, for the list of apps (/) and the prompt for a new app (/new). */
 .start {
   max-width: var(--page-width-narrow);
 }

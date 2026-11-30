@@ -17,9 +17,9 @@ Lotse turns a description of an app into a running app, and publishes it where y
 
 The builder has a sidebar on the left:
 
-- **New app** at the top opens the start page, where you describe a new app.
+- **New app** at the top opens the page where you describe a new app.
 - **Search apps** narrows the list below it to the apps whose names contain what you type.
-- **Apps** lists all your apps; the one that is open is highlighted. **View all** shows them with their status and when they last changed.
+- **Apps** lists all your apps; the one that is open is highlighted. **View all** opens the start page, which shows them with their status and when they last changed.
 - **Providers** and **Settings** are at the bottom. In the web app, the bottom of the sidebar also shows who is signed in, with **Sign out**.
 
 On a phone, the sidebar is hidden behind the **Menu** button at the top left. It closes when you open a page, choose the dimmed area next to it or press Escape.
