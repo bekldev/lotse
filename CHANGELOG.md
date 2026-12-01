@@ -2,6 +2,81 @@
 
 All notable changes, newest first. Core, CLI and builder share one version; adapters are versioned on their own and listed with the release that published them.
 
+## v0.3.0 (2026-12-01)
+
+### Core, CLI and builder 0.3.0
+
+- Bump the minor-and-patch group with 10 updates (#36)
+- Replace the top navigation with a sidebar shell (#42)
+- docs: update links after move from bennet0904 to bekldev (#45)
+- Move the app prompt to a new-project page (#51)
+- Show the project list as a table (#52)
+- Redesign the project page as the builder from the mockups (#53)
+- Start publishing from a dialog (#54)
+- Merge Providers and Settings into one Connections and settings page (#55)
+
+### @lotseai/adapter-cloudflare 0.1.2
+
+- docs: update links after move from bennet0904 to bekldev (#45)
+
+### @lotseai/adapter-coolify 0.1.2
+
+- docs: update links after move from bennet0904 to bekldev (#45)
+
+### @lotseai/adapter-dokploy 0.1.2
+
+- docs: update links after move from bennet0904 to bekldev (#45)
+
+### @lotseai/adapter-fly 0.1.2
+
+- docs: update links after move from bennet0904 to bekldev (#45)
+
+### @lotseai/adapter-forgejo 0.1.2
+
+- docs: update links after move from bennet0904 to bekldev (#45)
+
+### @lotseai/adapter-github 0.1.2
+
+- docs: update links after move from bennet0904 to bekldev (#45)
+- Merge Providers and Settings into one Connections and settings page (#55)
+
+### @lotseai/adapter-gitlab 0.1.2
+
+- docs: update links after move from bennet0904 to bekldev (#45)
+
+### @lotseai/adapter-hetzner 0.1.2
+
+- docs: update links after move from bennet0904 to bekldev (#45)
+
+### @lotseai/adapter-neon 0.1.2
+
+- docs: update links after move from bennet0904 to bekldev (#45)
+
+### @lotseai/adapter-netlify 0.1.2
+
+- docs: update links after move from bennet0904 to bekldev (#45)
+
+### @lotseai/adapter-railway 0.1.2
+
+- docs: update links after move from bennet0904 to bekldev (#45)
+
+### @lotseai/adapter-ssh 0.1.2
+
+- docs: update links after move from bennet0904 to bekldev (#45)
+
+### @lotseai/adapter-supabase 0.1.2
+
+- docs: update links after move from bennet0904 to bekldev (#45)
+
+### @lotseai/adapter-vercel 0.1.2
+
+- docs: update links after move from bennet0904 to bekldev (#45)
+
+### Other changes
+
+- Add redesign docs (#38)
+- test(adapter-ssh): show deployment errors when an SSH test fails (#44)
+
 ## v0.2.0 (2026-11-23)
 
 ### Core, CLI and builder 0.2.0
