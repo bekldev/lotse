@@ -199,7 +199,7 @@ export function PublishDialog({
           {t("common.cancel")}
         </button>
         {!accounts.error && (
-          <Link to="/accounts" className="button button-primary">
+          <Link to="/settings" className="button button-primary">
             {t("publish.connect")}
           </Link>
         )}
@@ -236,7 +236,7 @@ export function PublishDialog({
           </div>
           <p className="target-foot hint">
             <span>{t("publish.connected", { count: hosting.length })}</span>
-            <Link to="/accounts">{t("publish.connectMore")}</Link>
+            <Link to="/settings">{t("publish.connectMore")}</Link>
           </p>
         </fieldset>
 

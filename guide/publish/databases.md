@@ -5,7 +5,7 @@ When an app needs to store data on the server, its plan lists a database under *
 ## Where the database comes from
 
 - **From the hosting provider**, if it has one: your own server and Hetzner Cloud (Postgres and Redis as containers next to the app), Railway, Coolify and Dokploy.
-- **From an external provider** otherwise: connect **Neon** or **Supabase** under _Providers → Databases and storage_. When you publish to a host without databases, e.g. Vercel, the plan shows _Create database "db" at Neon (external provider)_.
+- **From an external provider** otherwise: connect **Neon** or **Supabase** under _Settings → Hosting and Git platforms → Databases and storage_. When you publish to a host without databases, e.g. Vercel, the plan shows _Create database "db" at Neon (external provider)_.
 
 If neither is possible, the plan says so before anything is created, and names providers that would work.
 

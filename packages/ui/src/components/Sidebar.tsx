@@ -16,11 +16,6 @@ const SearchIcon = () => (
     <path d="m16 16 4 4" />
   </Icon>
 );
-const PlugIcon = () => (
-  <Icon>
-    <path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4" />
-  </Icon>
-);
 const GearIcon = () => (
   <Icon>
     <circle cx="12" cy="12" r="3" />
@@ -40,7 +35,7 @@ function initials(name: string): string {
 
 /**
  * The app's navigation: the brand, "New app", the searchable list of apps with
- * the open one highlighted, and providers and settings at the bottom. On wide
+ * the open one highlighted, and the settings with the connected providers at the bottom. On wide
  * screens it is always visible; on phones it opens from the menu button.
  */
 export function Sidebar({
@@ -135,12 +130,6 @@ export function Sidebar({
         </div>
 
         <ul className="sidebar-foot">
-          <li>
-            <Link to="/accounts" className="sidebar-link" current={path === "/accounts"}>
-              <PlugIcon />
-              {t("nav.accounts")}
-            </Link>
-          </li>
           <li>
             <Link to="/settings" className="sidebar-link" current={path === "/settings"}>
               <GearIcon />

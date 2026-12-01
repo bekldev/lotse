@@ -1,6 +1,8 @@
 # Connecting accounts
 
-Before you can publish, connect the places your apps should go. Open **Providers**. It lists everything Lotse supports in three groups — **Hosting**, **Git platforms** and **Databases and storage** — and, at the top, what you have connected. Each connected account shows who may use it (**Only me** or **Whole team**), and providers you have already connected are marked as connected in the list below.
+Before you can publish, connect the places your apps should go. Open **Settings** at the bottom of the sidebar; the page **Connections and settings** starts with **Hosting and Git platforms**. It lists everything Lotse supports in three groups — **Hosting**, **Git platforms** and **Databases and storage** — with one row per provider: how you connect it (**Sign-in**, **API token** or **SSH key**), whether it is connected (**Not connected** or **1 connected**) and **Connect**. Providers you have connected come first in their group, and their accounts are listed under the row, each with its name, the account at the provider and who may use it (**Only me** or **Whole team**).
+
+The old address `/accounts` still works and leads to this page.
 
 ## Sign in
 

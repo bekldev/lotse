@@ -4,18 +4,21 @@ import { ErrorNote, Spinner } from "./components/common";
 import { MenuIcon, Sidebar } from "./components/Sidebar";
 import { LOCALES, type Locale, useI18n } from "./i18n";
 import logo from "./logo.svg";
-import { Accounts } from "./pages/Accounts";
 import { NewProject } from "./pages/NewProject";
 import { ProjectPage } from "./pages/Project";
 import { Projects } from "./pages/Projects";
 import { type Config, Settings } from "./pages/Settings";
-import { Link, usePath } from "./router";
+import { Link, redirect, usePath } from "./router";
 
 export function App() {
   const { t } = useI18n();
   const path = usePath().split("?")[0] ?? "/";
   const config = useLoad(() => get<Config>("/config"), []);
   const me = useLoad(() => get<{ user: User }>("/me"), []);
+  // Providers used to have their own page; old links, bookmarks and returning sign-ins land on the settings.
+  useEffect(() => {
+    if (path === "/accounts") redirect(`/settings${location.search}${location.hash}`);
+  }, [path]);
 
   if (config.error)
     return (
@@ -60,11 +63,9 @@ export function App() {
     <Shell path={path} version={config.data.version} user={config.data.auth === "oidc" ? user : undefined}>
       {project ? (
         <ProjectPage key={project} id={project} />
-      ) : path === "/accounts" ? (
-        <Accounts desktop={config.data.desktop} />
       ) : path === "/new" ? (
         <NewProject />
-      ) : path === "/settings" ? (
+      ) : path === "/settings" || path === "/accounts" ? (
         <Settings me={user} config={config.data} />
       ) : (
         <Projects />
@@ -78,6 +79,8 @@ function Shell({ path, version, user, children }: { path: string; version: strin
   const { t } = useI18n();
   // The menu is open for the page it was opened on, so it closes by itself when a link is followed.
   const [openOn, setOpenOn] = useState<string>();
+  // Forgotten once another page opens, so coming back to this page later does not open the menu again.
+  if (openOn !== undefined && openOn !== path) setOpenOn(undefined);
   const open = openOn === path;
   const menuButton = useRef<HTMLButtonElement>(null);
   const sidebar = useRef<HTMLDivElement>(null);

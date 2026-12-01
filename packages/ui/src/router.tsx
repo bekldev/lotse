@@ -20,6 +20,12 @@ export function navigate(to: string): void {
   dispatchEvent(new Event("lotse:navigate"));
 }
 
+/** Goes to another address in place of the current one, so Back skips it: for pages that moved. */
+export function redirect(to: string): void {
+  history.replaceState(null, "", to);
+  dispatchEvent(new Event("lotse:navigate"));
+}
+
 export function Link({ to, children, className, current }: { to: string; children: ReactNode; className?: string; current?: boolean }) {
   const onClick = (e: MouseEvent) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;

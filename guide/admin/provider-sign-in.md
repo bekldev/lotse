@@ -77,7 +77,7 @@ GitHub sign-ins use the installation's **GitHub App**, not an OAuth app: users c
 1. Open **Settings** in Lotse, section **GitHub App**. Optionally enter an organization to own the app.
 2. Choose **Register at GitHub**. GitHub shows a form with the app's permissions and addresses already filled in; pick a name and confirm.
 3. GitHub sends you back to Lotse, which stores the app's ID, private key, client secret and webhook secret in the encrypted store. Nothing is copied by hand.
-4. Choose **Install the app** and select the accounts, organizations and repositories Lotse may use. People then connect GitHub on the providers page.
+4. Choose **Install the app** and select the accounts, organizations and repositories Lotse may use. People then connect GitHub in **Settings** under **Hosting and Git platforms**.
 
 The app asks for: contents (read and write), metadata (read), workflows and Actions secrets (write, for push-to-deploy), pull requests (write, for preview comments), Pages (write, for GitHub Pages) and administration (write, to create repositories). Its webhook reports pushes made outside Lotse so that projects can pull them before the next change.
 
@@ -115,4 +115,4 @@ Token setup instead: a personal access token from [supabase.com/dashboard/accoun
 
 ### Own server (SSH)
 
-No OAuth. `lotse connect ssh --host <address>` (or **Providers → Own server** in the builder) generates an Ed25519 key pair. Install the public key in `~/.ssh/authorized_keys`, or enter the server's password once so Lotse installs it; the password is not stored. Lotse pins the server's host key on first contact and refuses to connect if it changes.
+No OAuth. `lotse connect ssh --host <address>` (or **Settings → Hosting and Git platforms → Own server** in the builder) generates an Ed25519 key pair. Install the public key in `~/.ssh/authorized_keys`, or enter the server's password once so Lotse installs it; the password is not stored. Lotse pins the server's host key on first contact and refuses to connect if it changes.
