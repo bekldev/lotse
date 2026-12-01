@@ -1,6 +1,6 @@
 {
   "name": "@lotseai/adapter-neon",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Lotse adapter for Neon Postgres",
   "license": "Apache-2.0",
   "repository": {
